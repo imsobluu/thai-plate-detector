@@ -1,0 +1,251 @@
+{
+  "protocol": "Linux ARM64, ORT 1.31.1 CPU one thread, batch 1, 0.5 vCPU, 512 MiB, zero swap. Per trial 3 warmups then 7 test and 52 validation, all plate positive. Order 384 320 256 / 320 256 384 / 256 384 320. Pooled latencies, accuracy counted once. Detection >0.05, NMS 0.45, top three, match IoU >=0.50. Includes ZIP read, JPEG decode, resize, inference and filtering. No HTTP, queue or OCR. The 384 reference was timed in rotation. Only the two dedicated smaller models are included here.",
+  "calibration": "CMU Thailand License Plates v1, 141 training images. Independent Colab training at each resolution starting from COCO YOLOv8n. Static MinMax signed INT8 QDQ calibrated independently per size, per-channel convolution weights, FP32 DFL projection.",
+  "dataset": {
+    "credit": "CMU \u00b7 Thailand License Plates v1 \u00b7 https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl \u00b7 CC BY 4.0 \u00b7 https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "cba51c861519aae0f1bd9f6b1d946e306fa06f497de8b6f8b9a8c88b07119189",
+    "images": {
+      "train": 141,
+      "val": 52
+    },
+    "boxes": {
+      "train": 142,
+      "val": 52
+    },
+    "epochs": 15,
+    "batch": 16,
+    "ultralytics": "8.4.165"
+  },
+  "models": {
+    "320": {
+      "sha256": "fe83eeba22b8339193755f72d8f9cc9465b2c737e66fc4a78945f6fe0761060d",
+      "bytes": 3322072,
+      "forward_ms": {
+        "mean": 43.4355774237279,
+        "median": 25.100215000001924,
+        "p95": 85.49312240000117,
+        "runs": [
+          51.84220644067759,
+          39.58961196610118,
+          38.87491386440493
+        ]
+      },
+      "image_ms": {
+        "mean": 57.6533631920905,
+        "median": 70.56223500000414,
+        "p95": 101.16250459999918,
+        "runs": [
+          70.30355998305029,
+          48.95200171186461,
+          53.70452788135661
+        ]
+      },
+      "max_rss_MiB": 89.56640625,
+      "peak_cgroup_MiB": 65.63671875,
+      "test": {
+        "plates": 7,
+        "matched": 7,
+        "extra": 0,
+        "mean_matched_iou": 0.8786021818104796
+      },
+      "valid": {
+        "plates": 52,
+        "matched": 51,
+        "extra": 0,
+        "mean_matched_iou": 0.8843162569807894
+      },
+      "images_per_second": 17.34504189578988,
+      "validation_cutoffs": {
+        "0.2": {
+          "matched": 46,
+          "extra": 0
+        },
+        "0.15": {
+          "matched": 47,
+          "extra": 0
+        },
+        "0.1": {
+          "matched": 49,
+          "extra": 0
+        },
+        "0.075": {
+          "matched": 50,
+          "extra": 0
+        },
+        "0.05": {
+          "matched": 51,
+          "extra": 0
+        },
+        "0.04": {
+          "matched": 51,
+          "extra": 0
+        },
+        "0.03": {
+          "matched": 51,
+          "extra": 2
+        },
+        "0.025": {
+          "matched": 52,
+          "extra": 3
+        },
+        "0.02": {
+          "matched": 52,
+          "extra": 3
+        },
+        "0.01": {
+          "matched": 52,
+          "extra": 22
+        }
+      },
+      "paired": {
+        "ms": {
+          "mean": 33.75460020904016,
+          "p95": 76.11611399999845,
+          "runs": [
+            37.821828084745846,
+            31.865658830507638,
+            31.576313711867016
+          ]
+        },
+        "total": {
+          "mean": 39.85875000564795,
+          "p95": 82.34035440000012,
+          "runs": [
+            44.25437133898343,
+            39.508441627115246,
+            35.81343705084516
+          ]
+        },
+        "cpu_ms": {
+          "mean": 20.648078271186435,
+          "p95": 34.49490880000007,
+          "runs": [
+            23.954151644067842,
+            18.35071957627117,
+            19.639363593220295
+          ]
+        }
+      },
+      "original_sha256": "03a175f04e9be41a21ce8c6a51b7d49d013a3d7e32bc847da242f5140946a82b"
+    },
+    "256": {
+      "sha256": "703dcf7ff97ee045860e3b00bf54c7b47b2d1628c40772ede1b3e35c3b997575",
+      "bytes": 3306962,
+      "forward_ms": {
+        "mean": 42.790392711863944,
+        "median": 26.189934000001358,
+        "p95": 89.60377120000372,
+        "runs": [
+          44.78321535593249,
+          46.136462203389016,
+          37.45150057627034
+        ]
+      },
+      "image_ms": {
+        "mean": 59.177404576271044,
+        "median": 69.74561499998799,
+        "p95": 103.44231180000064,
+        "runs": [
+          61.51535937288139,
+          64.08557593220281,
+          51.93127842372893
+        ]
+      },
+      "max_rss_MiB": 86.30859375,
+      "peak_cgroup_MiB": 62.37890625,
+      "test": {
+        "plates": 7,
+        "matched": 7,
+        "extra": 0,
+        "mean_matched_iou": 0.8734482796817518
+      },
+      "valid": {
+        "plates": 52,
+        "matched": 51,
+        "extra": 2,
+        "mean_matched_iou": 0.888122884301816
+      },
+      "images_per_second": 16.898341641718098,
+      "validation_cutoffs": {
+        "0.2": {
+          "matched": 47,
+          "extra": 0
+        },
+        "0.15": {
+          "matched": 48,
+          "extra": 0
+        },
+        "0.1": {
+          "matched": 50,
+          "extra": 1
+        },
+        "0.075": {
+          "matched": 51,
+          "extra": 1
+        },
+        "0.05": {
+          "matched": 51,
+          "extra": 2
+        },
+        "0.04": {
+          "matched": 51,
+          "extra": 2
+        },
+        "0.03": {
+          "matched": 51,
+          "extra": 5
+        },
+        "0.025": {
+          "matched": 51,
+          "extra": 8
+        },
+        "0.02": {
+          "matched": 51,
+          "extra": 11
+        },
+        "0.01": {
+          "matched": 52,
+          "extra": 36
+        }
+      },
+      "paired": {
+        "ms": {
+          "mean": 22.93536855932199,
+          "p95": 63.81199120000928,
+          "runs": [
+            24.447822271188176,
+            21.63188274576266,
+            22.72640066101513
+          ]
+        },
+        "total": {
+          "mean": 30.68526763276867,
+          "p95": 71.12921420000474,
+          "runs": [
+            32.85701035593255,
+            30.12826801694899,
+            29.07052452542447
+          ]
+        },
+        "cpu_ms": {
+          "mean": 15.22346064406782,
+          "p95": 25.195241999999926,
+          "runs": [
+            17.74598791525427,
+            13.888735101694925,
+            14.03565891525427
+          ]
+        }
+      },
+      "original_sha256": "5a22e80180d2317ab4b9ebe784e186e78b7fd61391179089b8a59b9a60dcf501"
+    }
+  },
+  "paired_protocol": "Same caps, thresholds and images. Sequential execution of all three sessions in one cgroup. Per-image size order shuffled with seed 17. Three passes. Host under varying load, so historical RT-DETR ratios are indicative only. Per-model memory from isolated trials.",
+  "offline_replay_320_then_256_if_empty": {
+    "retries": 1,
+    "matched": 59,
+    "extra": 0,
+    "images": 59,
+    "scope": "Exploratory replay only. No timing. All images contain plates."
+  }
+}
