@@ -17,7 +17,7 @@ base_model: Ultralytics/YOLOv8
 
 Two YOLOv8n models locate license plates in vehicle photos using ONNX Runtime on CPU. They return rectangles and confidence scores. Reading the characters requires a separate OCR step.
 
-- **320 × 320** is the default. It had fewer extra boxes on the public validation set.
+- **320 × 320** is the default. The INT8 export had fewer extra boxes on the public validation set.
 - **256 × 256** had the lowest mean latency in the paired CPU trials.
 - **Independent training** started each resolution from the same COCO checkpoint.
 - **Four exports** include static INT8 and FP32 at both sizes.
@@ -48,22 +48,24 @@ Replace `photo.jpg` with an image you can use. The CLI applies EXIF rotation and
 
 ## Measured performance
 
-| INT8 model | Mean per image | p95 | Peak process RSS | Validation matches | Extra boxes | Test matches |
-|---|---:|---:|---:|---:|---:|---:|
-| 320 | 39.9 ms | 82.3 ms | 89.6 MiB | 51/52 | 0 | 7/7 |
-| 256 | 30.7 ms | 71.1 ms | 86.3 MiB | 51/52 | 2 | 7/7 |
+| Model | Mean per image | p95 | Peak RSS | Val matches | Val extras | Test matches | Test extras |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [320 INT8](models/plate-320-int8.onnx) | 48.1 ms | 102.9 ms | 94.7 MiB | 51/52 | 0 | 7/7 | 0 |
+| [320 FP32](models/plate-320-fp32.onnx) | 91.2 ms | 168.5 ms | 109.5 MiB | 50/52 | 0 | 7/7 | 0 |
+| [256 INT8](models/plate-256-int8.onnx) | 27.7 ms | 68.2 ms | 91.1 MiB | 51/52 | 2 | 7/7 | 0 |
+| [256 FP32](models/plate-256-fp32.onnx) | 55.2 ms | 91.5 ms | 101.9 MiB | 51/52 | 2 | 7/7 | 0 |
 
-Linux ARM64, 0.5 vCPU, 512 MiB RAM, zero swap and one ONNX Runtime 1.31.1 CPU thread. Times cover ZIP reads, JPEG decoding, preprocessing, inference and filtering. The paired test rotated model order for each image, including a 384 reference, across three passes. Memory came from separate single-model runs. Host load varied. See [individual and paired results](benchmarks/results.json).
+Linux ARM64, 0.5 vCPU, 512 MiB, zero swap, one ONNX Runtime 1.31.1 CPU thread. Each export ran in its own container twice, in forward then reverse order. Each pass used 52 validation and 7 test images with three training warmups per split. Latency pools 118 samples per export, including ZIP reads, JPEG decoding, preprocessing, inference and filtering. Peak RSS is the higher process high-water mark. Scores above 0.05, NMS at 0.45 and one-to-one matching at IoU ≥ 0.50. Host load varied. See [all four exports](benchmarks/precision.json) and the [earlier INT8 trials](benchmarks/results.json).
 
-Each image contained a plate. There were only seven test photos. These numbers cannot establish false positive rates on empty scenes or performance on distant, obscured, unusual or non-Thai plates. Both models missed one validation plate, on different photos. Review consequential decisions manually. Treat vehicle images and plate numbers as potentially sensitive.
+Each image contained a plate. There were only seven test photos. These numbers cannot establish false positive rates on empty scenes or performance on distant, obscured, unusual or non-Thai plates. Both INT8 models missed one validation plate, on different photos. Review consequential decisions manually. Treat vehicle images and plate numbers as potentially sensitive.
 
 ## Evaluation and training
 
 Download [CMU Thailand License Plates v1](https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl) in YOLOv8 format. Keep the ZIP outside the checkout. Run a single local pass with your own resource limits.
 
 ```sh
-python benchmark.py /path/to/cmu.zip --size 320 --split valid
-python benchmark.py /path/to/cmu.zip --size 256 --split test
+python benchmark.py /path/to/cmu.zip --size 320 --precision fp32 --split valid
+python benchmark.py /path/to/cmu.zip --size 256 --precision int8 --split test
 ```
 
 The benchmark counts one-to-one matches at IoU ≥ 0.50. Single-pass timing varies by machine. Verify downloaded weights with `shasum -a 256 -c SHA256SUMS`.

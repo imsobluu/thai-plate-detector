@@ -1,0 +1,279 @@
+{
+  "protocol": "Linux ARM64, 0.5 vCPU, 512 MiB, zero swap, one ONNX Runtime 1.31.1 CPU thread. Each export ran in its own container twice, in forward then reverse order. Each pass used 52 validation and 7 test images with three training warmups per split. Latency pools 118 samples per export, including ZIP reads, JPEG decoding, preprocessing, inference and filtering. Peak RSS is the higher process high-water mark. Scores above 0.05, NMS at 0.45 and one-to-one matching at IoU ≥ 0.50.",
+  "order": [
+    "320-int8",
+    "320-fp32",
+    "256-int8",
+    "256-fp32",
+    "256-fp32",
+    "256-int8",
+    "320-fp32",
+    "320-int8"
+  ],
+  "models": {
+    "320-int8": {
+      "sha256": "fe83eeba22b8339193755f72d8f9cc9465b2c737e66fc4a78945f6fe0761060d",
+      "mean_ms": 48.12,
+      "p95_ms": 102.91,
+      "peak_rss_MiB": 94.7,
+      "valid": {
+        "plates": 52,
+        "matched": 51,
+        "extra": 0
+      },
+      "test": {
+        "plates": 7,
+        "matched": 7,
+        "extra": 0
+      },
+      "passes": [
+        [
+          {
+            "side": 320,
+            "precision": "int8",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 51,
+            "extra": 0,
+            "mean_ms": 34.77049842307694,
+            "p95_ms": 72.35873110000018
+          },
+          {
+            "side": 320,
+            "precision": "int8",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 42.32786314285722,
+            "p95_ms": 72.2935668999984
+          }
+        ],
+        [
+          {
+            "side": 320,
+            "precision": "int8",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 51,
+            "extra": 0,
+            "mean_ms": 60.266920615384635,
+            "p95_ms": 137.06556535000072
+          },
+          {
+            "side": 320,
+            "precision": "int8",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 62.855201714286174,
+            "p95_ms": 101.04515960000029
+          }
+        ]
+      ]
+    },
+    "320-fp32": {
+      "sha256": "026071c7d3d8bfcf58bf7053196b4abd74612cc32351e15a7927d83df6e00340",
+      "mean_ms": 91.21,
+      "p95_ms": 168.52,
+      "peak_rss_MiB": 109.5,
+      "valid": {
+        "plates": 52,
+        "matched": 50,
+        "extra": 0
+      },
+      "test": {
+        "plates": 7,
+        "matched": 7,
+        "extra": 0
+      },
+      "passes": [
+        [
+          {
+            "side": 320,
+            "precision": "fp32",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 50,
+            "extra": 0,
+            "mean_ms": 92.78063546153854,
+            "p95_ms": 176.96876655000062
+          },
+          {
+            "side": 320,
+            "precision": "fp32",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 79.95908314285722,
+            "p95_ms": 91.73325880000078
+          }
+        ],
+        [
+          {
+            "side": 320,
+            "precision": "fp32",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 50,
+            "extra": 0,
+            "mean_ms": 93.80691571153822,
+            "p95_ms": 117.47116419999769
+          },
+          {
+            "side": 320,
+            "precision": "fp32",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 71.55065885714355,
+            "p95_ms": 89.99490590000008
+          }
+        ]
+      ]
+    },
+    "256-int8": {
+      "sha256": "703dcf7ff97ee045860e3b00bf54c7b47b2d1628c40772ede1b3e35c3b997575",
+      "mean_ms": 27.68,
+      "p95_ms": 68.17,
+      "peak_rss_MiB": 91.1,
+      "valid": {
+        "plates": 52,
+        "matched": 51,
+        "extra": 2
+      },
+      "test": {
+        "plates": 7,
+        "matched": 7,
+        "extra": 0
+      },
+      "passes": [
+        [
+          {
+            "side": 256,
+            "precision": "int8",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 51,
+            "extra": 2,
+            "mean_ms": 26.21433898076974,
+            "p95_ms": 65.54988765000118
+          },
+          {
+            "side": 256,
+            "precision": "int8",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 26.964898714286026,
+            "p95_ms": 61.65655010000073
+          }
+        ],
+        [
+          {
+            "side": 256,
+            "precision": "int8",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 51,
+            "extra": 2,
+            "mean_ms": 29.192154749999855,
+            "p95_ms": 69.50092195000117
+          },
+          {
+            "side": 256,
+            "precision": "int8",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 28.126225999998717,
+            "p95_ms": 61.35961469999742
+          }
+        ]
+      ]
+    },
+    "256-fp32": {
+      "sha256": "59b54b7eb2f9c5625571098dc431046b272919685cac4f3cd8c645a6ca2c9715",
+      "mean_ms": 55.22,
+      "p95_ms": 91.51,
+      "peak_rss_MiB": 101.93,
+      "valid": {
+        "plates": 52,
+        "matched": 51,
+        "extra": 2
+      },
+      "test": {
+        "plates": 7,
+        "matched": 7,
+        "extra": 0
+      },
+      "passes": [
+        [
+          {
+            "side": 256,
+            "precision": "fp32",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 51,
+            "extra": 2,
+            "mean_ms": 51.86746638461518,
+            "p95_ms": 84.92879809999909
+          },
+          {
+            "side": 256,
+            "precision": "fp32",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 60.847416428570874,
+            "p95_ms": 94.09059119999839
+          }
+        ],
+        [
+          {
+            "side": 256,
+            "precision": "fp32",
+            "split": "valid",
+            "images": 52,
+            "plates": 52,
+            "matched": 51,
+            "extra": 2,
+            "mean_ms": 59.14909701923121,
+            "p95_ms": 93.65888125000089
+          },
+          {
+            "side": 256,
+            "precision": "fp32",
+            "split": "test",
+            "images": 7,
+            "plates": 7,
+            "matched": 7,
+            "extra": 0,
+            "mean_ms": 45.33937499999955,
+            "p95_ms": 76.76385439999933
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -24,8 +24,8 @@ def label(line, width, height):
     return [width * min(xs), height * min(ys), width * max(xs), height * max(ys)]
 
 
-def evaluate(z, side, split):
-    runtime = session(side)
+def evaluate(z, side, split, precision="int8"):
+    runtime = session(side, precision)
 
     def files(part):
         return sorted(
@@ -64,6 +64,7 @@ def evaluate(z, side, split):
                 extra += 1
     return {
         "side": side,
+        "precision": precision,
         "split": split,
         "images": len(times),
         "plates": plates,
@@ -78,7 +79,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("archive")
     p.add_argument("--size", choices=(256, 320), type=int, default=320)
+    p.add_argument("--precision", choices=("int8", "fp32"), default="int8")
     p.add_argument("--split", choices=("valid", "test"), default="valid")
     args = p.parse_args()
     with zipfile.ZipFile(args.archive) as z:
-        print(json.dumps(evaluate(z, args.size, args.split)))
+        print(json.dumps(evaluate(z, args.size, args.split, args.precision)))
