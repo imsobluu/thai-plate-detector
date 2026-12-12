@@ -1,5 +1,32 @@
 # Contributing
 
-Open an issue before changing the model contract or training data. Small fixes and tests can go straight to a pull request.
+## Scope
 
-Read [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md) first, including for AI-assisted work. Follow the [Python 3.12 setup](README.md#quickstart), verify checksums and run the unit tests. Describe the commands actually run, any skipped checks and changes in latency or detection counts. Use synthetic fixtures in tests and never attach private images. Include provenance, redistribution terms and calibration split details for new weights.
+Open an issue before changing the model I/O contract, quantization recipe, or training dataset. Small fixes, documentation updates, and tests can go straight to a pull request.
+
+## Prerequisites and verification
+
+- **CPU inference and tests:** Python 3.12 with `requirements.txt` installed (see [Quickstart](README.md#quickstart)).
+- **Training (`training/train.py`):** Requires a separate CUDA environment with PyTorch, the inference dependencies, Ultralytics 8.4.165, PyYAML, and ONNX 1.23.2.
+
+Run local verification before opening a PR:
+
+```sh
+sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
+python -m unittest -q
+```
+
+Run the staged-diff privacy and hygiene checks in [AGENTS.md](AGENTS.md) before committing.
+
+Install `pycocotools==2.0.11` before running the tests to include evaluator coverage. Follow [Detection accuracy](README.md#detection-accuracy) to regenerate metrics for a release.
+
+## Model weights and data
+
+- Use synthetic fixtures in `test_detect.py`; never commit or attach private images, archives, or raw `.pt` checkpoints.
+- When updating weights or preprocessing, regenerate [SHA256SUMS](SHA256SUMS), evaluate all four exports (`256`/`320` × `int8`/`fp32`) on `--split valid` (never tune thresholds on `--split test`), and document data provenance, redistribution terms, and calibration split details.
+
+## AI-assisted contributions and licensing
+
+Read [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md) before making changes, including for AI-assisted work. Keep PR descriptions accurate to the commands actually run, any skipped checks, and any changes in latency or detection counts.
+
+All contributions are licensed under [GNU AGPL v3](LICENSE) (consistent with Ultralytics YOLOv8n).
