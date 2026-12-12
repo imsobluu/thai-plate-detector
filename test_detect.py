@@ -26,3 +26,25 @@ class Tests(unittest.TestCase):
         result = detect(model, Image.new("RGB", (512, 256)))
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["xyxy"], [128.0, 64.0, 384.0, 192.0])
+
+    def test_evaluation_extends_default_prefix(self):
+        raw = np.zeros((1, 5, 2100), dtype=np.float32)
+        raw[0, :, :4] = [
+            [160] * 4,
+            [40, 120, 200, 280],
+            [80] * 4,
+            [40] * 4,
+            [0.9, 0.8, 0.7, 0.6],
+        ]
+        model = SimpleNamespace(
+            get_inputs=lambda: [SimpleNamespace(shape=(1, 3, 320, 320))],
+            run=lambda *args: [raw],
+        )
+        image = Image.new("RGB", (320, 640))
+        ranked = detect(model, image, threshold=0, max_detections=100)
+        self.assertEqual(len(ranked), 4)
+        self.assertEqual(ranked[0]["xyxy"], [80, 40, 240, 120])
+        self.assertEqual(detect(model, image), ranked[:3])
+        for limit in (0, -1, 101, 1.5):
+            with self.assertRaises(ValueError):
+                detect(model, image, max_detections=limit)

@@ -40,7 +40,9 @@ def overlap(a, b):
     return intersection / max(1e-12, area(a) + area(b) - intersection)
 
 
-def detect(runtime, image, threshold=0.05):
+def detect(runtime, image, threshold=0.05, *, max_detections=3):
+    if type(max_detections) is not int or not 1 <= max_detections <= 100:
+        raise ValueError("Expected a detection limit from 1 to 100")
     if not 0 <= threshold <= 1:
         raise ValueError("Expected a confidence threshold in [0, 1]")
     size = runtime.get_inputs()[0].shape[2]
@@ -66,7 +68,7 @@ def detect(runtime, image, threshold=0.05):
     boxes = (output[0, :4].T - [left, top, 0, 0]) / [a, b, a, b]
     results = []
     for i in np.argsort(-scores):
-        if scores[i] <= threshold or len(results) == 3:
+        if scores[i] <= threshold or len(results) == max_detections:
             break
         cx, cy, bw, bh = boxes[i]
         box = [
