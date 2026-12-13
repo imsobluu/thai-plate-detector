@@ -1,0 +1,1032 @@
+{
+  "protocol": "Exact static analysis of exported ONNX graphs via onnx.shape_inference (strict_mode=True, data_prop=True) verified against the ONNX Conv output-shape formula. Parameter counts report fused learned Conv weights and biases (Ultralytics fuses BatchNormalization into Conv at export; 0 BatchNormalization nodes remain) and exclude the fixed 16-element DFL projection constant (/model.22/dfl/conv/Conv, values 0..15), QDQ quantization scales/zero-points, and graph Constant nodes. Compute counts use the Conv-only convention at batch 1 with 1 MAC = 2 FLOPs (1 multiply + 1 add), excluding Conv bias additions and all non-Conv ops (uncounted ops are inventoried per model). For INT8 QDQ exports, MACs/FLOPs denote nominal arithmetic operations across the 63 quantized Conv nodes (integer MACs in ORT) plus the 1 FP32 DFL Conv node, excluding QDQ runtime overhead. GMACs and GFLOPs use decimal 1e9 scaling.",
+  "conventions": {
+    "batch_size": 1,
+    "mac_definition": "Conv-only: N * Cout * Hout * Wout * (Cin / groups) * Kh * Kw",
+    "flops_per_mac": 2,
+    "giga_divisor": 1000000000,
+    "bias_adds_included_in_flops": false,
+    "dfl_included_in_learned_params": false,
+    "dfl_conv_node": "/model.22/dfl/conv/Conv",
+    "non_conv_ops_included_in_flops": false,
+    "qdq_ops_included_in_flops": false
+  },
+  "models": {
+    "vrp-256-int8": {
+      "file": "models/vrp-256-int8.onnx",
+      "sha256": "3190f87a0a853749dd51128df82fa9d6ddf28b7a18893c5f429e7c7adb21b335",
+      "bytes": 3306981,
+      "size": 256,
+      "precision": "int8",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "onnx.quantize",
+      "producer_version": "0.1.0",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "output_shape": [
+        1,
+        5,
+        1344
+      ],
+      "graph": {
+        "nodes": 631,
+        "initializers": 621,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 63,
+          "fp32": 1
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "int8",
+        "bias_dtype": "int32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 247,
+        "qdq_scale_elements": 10911,
+        "qdq_zero_point_tensors": 247,
+        "qdq_zero_point_elements": 10911,
+        "qdq_total_elements": 21822,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3027665,
+        "all_initializer_bytes": 3092816,
+        "constant_node_count": 24,
+        "constant_node_elements": 6768,
+        "constant_node_bytes": 27228
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 646619136,
+          "gmacs": 0.646619136,
+          "flops": 1293238272,
+          "gflops": 1.293238272
+        },
+        "conv_learned": {
+          "macs": 646533120,
+          "gmacs": 0.64653312,
+          "flops": 1293066240,
+          "gflops": 1.29306624
+        },
+        "conv_dfl": {
+          "macs": 86016,
+          "gmacs": 8.6016e-05,
+          "flops": 172032,
+          "gflops": 0.000172032
+        },
+        "conv_quantized": {
+          "macs": 646533120,
+          "gmacs": 0.64653312,
+          "flops": 1293066240,
+          "gflops": 1.29306624
+        },
+        "conv_fp32": {
+          "macs": 86016,
+          "gmacs": 8.6016e-05,
+          "flops": 172032,
+          "gflops": 0.000172032
+        },
+        "conv_bias_adds": 2266432
+      }
+    },
+    "vrp-256-fp32": {
+      "file": "models/vrp-256-fp32.onnx",
+      "sha256": "27d65b650059013572541a4e028645d113cc7b7fd670aea2a906ee94e3ec9ed7",
+      "bytes": 12097643,
+      "size": 256,
+      "precision": "fp32",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "pytorch",
+      "producer_version": "2.14.1",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "output_shape": [
+        1,
+        5,
+        1344
+      ],
+      "graph": {
+        "nodes": 263,
+        "initializers": 127,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 0,
+          "fp32": 64
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "float32",
+        "bias_dtype": "float32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 0,
+        "qdq_scale_elements": 0,
+        "qdq_zero_point_tensors": 0,
+        "qdq_zero_point_elements": 0,
+        "qdq_total_elements": 0,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3005843,
+        "all_initializer_bytes": 12023372,
+        "constant_node_count": 24,
+        "constant_node_elements": 6768,
+        "constant_node_bytes": 27228
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 646619136,
+          "gmacs": 0.646619136,
+          "flops": 1293238272,
+          "gflops": 1.293238272
+        },
+        "conv_learned": {
+          "macs": 646533120,
+          "gmacs": 0.64653312,
+          "flops": 1293066240,
+          "gflops": 1.29306624
+        },
+        "conv_dfl": {
+          "macs": 86016,
+          "gmacs": 8.6016e-05,
+          "flops": 172032,
+          "gflops": 0.000172032
+        },
+        "conv_quantized": {
+          "macs": 0,
+          "gmacs": 0.0,
+          "flops": 0,
+          "gflops": 0.0
+        },
+        "conv_fp32": {
+          "macs": 646619136,
+          "gmacs": 0.646619136,
+          "flops": 1293238272,
+          "gflops": 1.293238272
+        },
+        "conv_bias_adds": 2266432
+      }
+    },
+    "vrp-320-int8": {
+      "file": "models/vrp-320-int8.onnx",
+      "sha256": "0c9fd241ab355fd2e3e7a34ce45264406b14d119ff67ec6e3b16ab1df23e3424",
+      "bytes": 3322136,
+      "size": 320,
+      "precision": "int8",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "onnx.quantize",
+      "producer_version": "0.1.0",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "output_shape": [
+        1,
+        5,
+        2100
+      ],
+      "graph": {
+        "nodes": 631,
+        "initializers": 621,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 63,
+          "fp32": 1
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "int8",
+        "bias_dtype": "int32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 247,
+        "qdq_scale_elements": 10911,
+        "qdq_zero_point_tensors": 247,
+        "qdq_zero_point_elements": 10911,
+        "qdq_total_elements": 21822,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3027665,
+        "all_initializer_bytes": 3092816,
+        "constant_node_count": 24,
+        "constant_node_elements": 10548,
+        "constant_node_bytes": 42348
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 1010342400,
+          "gmacs": 1.0103424,
+          "flops": 2020684800,
+          "gflops": 2.0206848
+        },
+        "conv_learned": {
+          "macs": 1010208000,
+          "gmacs": 1.010208,
+          "flops": 2020416000,
+          "gflops": 2.020416
+        },
+        "conv_dfl": {
+          "macs": 134400,
+          "gmacs": 0.0001344,
+          "flops": 268800,
+          "gflops": 0.0002688
+        },
+        "conv_quantized": {
+          "macs": 1010208000,
+          "gmacs": 1.010208,
+          "flops": 2020416000,
+          "gflops": 2.020416
+        },
+        "conv_fp32": {
+          "macs": 134400,
+          "gmacs": 0.0001344,
+          "flops": 268800,
+          "gflops": 0.0002688
+        },
+        "conv_bias_adds": 3541300
+      }
+    },
+    "vrp-320-fp32": {
+      "file": "models/vrp-320-fp32.onnx",
+      "sha256": "125cc7bd399c47406c9f83b9d85da6d56adbc9c734bba38539500e53ea466475",
+      "bytes": 12112771,
+      "size": 320,
+      "precision": "fp32",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "pytorch",
+      "producer_version": "2.14.1",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "output_shape": [
+        1,
+        5,
+        2100
+      ],
+      "graph": {
+        "nodes": 263,
+        "initializers": 127,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 0,
+          "fp32": 64
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "float32",
+        "bias_dtype": "float32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 0,
+        "qdq_scale_elements": 0,
+        "qdq_zero_point_tensors": 0,
+        "qdq_zero_point_elements": 0,
+        "qdq_total_elements": 0,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3005843,
+        "all_initializer_bytes": 12023372,
+        "constant_node_count": 24,
+        "constant_node_elements": 10548,
+        "constant_node_bytes": 42348
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 1010342400,
+          "gmacs": 1.0103424,
+          "flops": 2020684800,
+          "gflops": 2.0206848
+        },
+        "conv_learned": {
+          "macs": 1010208000,
+          "gmacs": 1.010208,
+          "flops": 2020416000,
+          "gflops": 2.020416
+        },
+        "conv_dfl": {
+          "macs": 134400,
+          "gmacs": 0.0001344,
+          "flops": 268800,
+          "gflops": 0.0002688
+        },
+        "conv_quantized": {
+          "macs": 0,
+          "gmacs": 0.0,
+          "flops": 0,
+          "gflops": 0.0
+        },
+        "conv_fp32": {
+          "macs": 1010342400,
+          "gmacs": 1.0103424,
+          "flops": 2020684800,
+          "gflops": 2.0206848
+        },
+        "conv_bias_adds": 3541300
+      }
+    },
+    "vrp-480-int8": {
+      "file": "models/vrp-480-int8.onnx",
+      "sha256": "f1204abde9b99763a09869d8c576f8cdea11ef47172c64f3785a0ec6b0da89b2",
+      "bytes": 3374642,
+      "size": 480,
+      "precision": "int8",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "onnx.quantize",
+      "producer_version": "0.1.0",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        480,
+        480
+      ],
+      "output_shape": [
+        1,
+        5,
+        4725
+      ],
+      "graph": {
+        "nodes": 631,
+        "initializers": 621,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 63,
+          "fp32": 1
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "int8",
+        "bias_dtype": "int32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 247,
+        "qdq_scale_elements": 10911,
+        "qdq_zero_point_tensors": 247,
+        "qdq_zero_point_elements": 10911,
+        "qdq_total_elements": 21822,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3027665,
+        "all_initializer_bytes": 3092816,
+        "constant_node_count": 24,
+        "constant_node_elements": 23673,
+        "constant_node_bytes": 94848
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 2273270400,
+          "gmacs": 2.2732704,
+          "flops": 4546540800,
+          "gflops": 4.5465408
+        },
+        "conv_learned": {
+          "macs": 2272968000,
+          "gmacs": 2.272968,
+          "flops": 4545936000,
+          "gflops": 4.545936
+        },
+        "conv_dfl": {
+          "macs": 302400,
+          "gmacs": 0.0003024,
+          "flops": 604800,
+          "gflops": 0.0006048
+        },
+        "conv_quantized": {
+          "macs": 2272968000,
+          "gmacs": 2.272968,
+          "flops": 4545936000,
+          "gflops": 4.545936
+        },
+        "conv_fp32": {
+          "macs": 302400,
+          "gmacs": 0.0003024,
+          "flops": 604800,
+          "gflops": 0.0006048
+        },
+        "conv_bias_adds": 7967925
+      }
+    },
+    "vrp-480-fp32": {
+      "file": "models/vrp-480-fp32.onnx",
+      "sha256": "17b1c84ea19d8030f3123d159dbb15e024b0bbbfcc59e9cbe8c906cb51777c7e",
+      "bytes": 12165275,
+      "size": 480,
+      "precision": "fp32",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "pytorch",
+      "producer_version": "2.14.1",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        480,
+        480
+      ],
+      "output_shape": [
+        1,
+        5,
+        4725
+      ],
+      "graph": {
+        "nodes": 263,
+        "initializers": 127,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 0,
+          "fp32": 64
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "float32",
+        "bias_dtype": "float32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 0,
+        "qdq_scale_elements": 0,
+        "qdq_zero_point_tensors": 0,
+        "qdq_zero_point_elements": 0,
+        "qdq_total_elements": 0,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3005843,
+        "all_initializer_bytes": 12023372,
+        "constant_node_count": 24,
+        "constant_node_elements": 23673,
+        "constant_node_bytes": 94848
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 2273270400,
+          "gmacs": 2.2732704,
+          "flops": 4546540800,
+          "gflops": 4.5465408
+        },
+        "conv_learned": {
+          "macs": 2272968000,
+          "gmacs": 2.272968,
+          "flops": 4545936000,
+          "gflops": 4.545936
+        },
+        "conv_dfl": {
+          "macs": 302400,
+          "gmacs": 0.0003024,
+          "flops": 604800,
+          "gflops": 0.0006048
+        },
+        "conv_quantized": {
+          "macs": 0,
+          "gmacs": 0.0,
+          "flops": 0,
+          "gflops": 0.0
+        },
+        "conv_fp32": {
+          "macs": 2273270400,
+          "gmacs": 2.2732704,
+          "flops": 4546540800,
+          "gflops": 4.5465408
+        },
+        "conv_bias_adds": 7967925
+      }
+    },
+    "vrp-640-int8": {
+      "file": "models/vrp-640-int8.onnx",
+      "sha256": "44f4be4e6d8c9ac3dd141cb7f6bb054168ec410f5b941579f628bd5076f7b3ca",
+      "bytes": 3448216,
+      "size": 640,
+      "precision": "int8",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "onnx.quantize",
+      "producer_version": "0.1.0",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        1,
+        5,
+        8400
+      ],
+      "graph": {
+        "nodes": 631,
+        "initializers": 621,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 63,
+          "fp32": 1
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "DequantizeLinear": 247,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "QuantizeLinear": 121,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "int8",
+        "bias_dtype": "int32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 247,
+        "qdq_scale_elements": 10911,
+        "qdq_zero_point_tensors": 247,
+        "qdq_zero_point_elements": 10911,
+        "qdq_total_elements": 21822,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3027665,
+        "all_initializer_bytes": 3092816,
+        "constant_node_count": 24,
+        "constant_node_elements": 42048,
+        "constant_node_bytes": 168348
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 4041369600,
+          "gmacs": 4.0413696,
+          "flops": 8082739200,
+          "gflops": 8.0827392
+        },
+        "conv_learned": {
+          "macs": 4040832000,
+          "gmacs": 4.040832,
+          "flops": 8081664000,
+          "gflops": 8.081664
+        },
+        "conv_dfl": {
+          "macs": 537600,
+          "gmacs": 0.0005376,
+          "flops": 1075200,
+          "gflops": 0.0010752
+        },
+        "conv_quantized": {
+          "macs": 4040832000,
+          "gmacs": 4.040832,
+          "flops": 8081664000,
+          "gflops": 8.081664
+        },
+        "conv_fp32": {
+          "macs": 537600,
+          "gmacs": 0.0005376,
+          "flops": 1075200,
+          "gflops": 0.0010752
+        },
+        "conv_bias_adds": 14165200
+      }
+    },
+    "vrp-640-fp32": {
+      "file": "models/vrp-640-fp32.onnx",
+      "sha256": "51fb71937f26086487c2bc010482733fecfe6e209f293d7046e9408b1527eb98",
+      "bytes": 12238775,
+      "size": 640,
+      "precision": "fp32",
+      "ir_version": 8,
+      "opset": 17,
+      "producer_name": "pytorch",
+      "producer_version": "2.14.1",
+      "description": "YOLOv8n license plate detector trained on Vehicle Registration Plates v1",
+      "input_shape": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "output_shape": [
+        1,
+        5,
+        8400
+      ],
+      "graph": {
+        "nodes": 263,
+        "initializers": 127,
+        "conv_nodes": {
+          "total": 64,
+          "learned": 63,
+          "dfl_constant": 1,
+          "quantized": 0,
+          "fp32": 64
+        },
+        "op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Conv": 64,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "uncounted_op_counts": {
+          "Add": 9,
+          "Concat": 17,
+          "Constant": 24,
+          "Div": 2,
+          "Gather": 1,
+          "MaxPool": 3,
+          "Mul": 60,
+          "Reshape": 8,
+          "Resize": 2,
+          "Shape": 1,
+          "Sigmoid": 58,
+          "Slice": 2,
+          "Softmax": 1,
+          "Split": 8,
+          "Sub": 2,
+          "Transpose": 1
+        },
+        "unexpected_mac_ops": {}
+      },
+      "parameters": {
+        "fused_learned_total": 3005827,
+        "learned_conv_weights": 3000432,
+        "learned_conv_biases": 5395,
+        "weight_dtype": "float32",
+        "bias_dtype": "float32",
+        "dfl_constant_elements": 16,
+        "all_conv_elements": 3005843,
+        "qdq_scale_tensors": 0,
+        "qdq_scale_elements": 0,
+        "qdq_zero_point_tensors": 0,
+        "qdq_zero_point_elements": 0,
+        "qdq_total_elements": 0,
+        "other_initializer_elements": 0,
+        "all_initializer_elements": 3005843,
+        "all_initializer_bytes": 12023372,
+        "constant_node_count": 24,
+        "constant_node_elements": 42048,
+        "constant_node_bytes": 168348
+      },
+      "compute": {
+        "conv_all": {
+          "macs": 4041369600,
+          "gmacs": 4.0413696,
+          "flops": 8082739200,
+          "gflops": 8.0827392
+        },
+        "conv_learned": {
+          "macs": 4040832000,
+          "gmacs": 4.040832,
+          "flops": 8081664000,
+          "gflops": 8.081664
+        },
+        "conv_dfl": {
+          "macs": 537600,
+          "gmacs": 0.0005376,
+          "flops": 1075200,
+          "gflops": 0.0010752
+        },
+        "conv_quantized": {
+          "macs": 0,
+          "gmacs": 0.0,
+          "flops": 0,
+          "gflops": 0.0
+        },
+        "conv_fp32": {
+          "macs": 4041369600,
+          "gmacs": 4.0413696,
+          "flops": 8082739200,
+          "gflops": 8.0827392
+        },
+        "conv_bias_adds": 14165200
+      }
+    }
+  }
+}

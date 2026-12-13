@@ -3,6 +3,8 @@
 Run in an isolated Python 3.12 environment with inference dependencies plus onnx==1.23.2:
     python training/complexity.py --output benchmarks/complexity.json
     python training/complexity.py --check benchmarks/complexity.json
+    python training/complexity.py --family vrp --output benchmarks/vrp-complexity.json
+    python training/complexity.py --family vrp --check benchmarks/vrp-complexity.json
     python training/complexity.py --model path/to/model.onnx
 """
 
@@ -19,6 +21,20 @@ from onnx import AttributeProto, numpy_helper, shape_inference
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ((320, "int8"), (320, "fp32"), (256, "int8"), (256, "fp32"))
+VRP_EXPORTS = (
+    (256, "int8"),
+    (256, "fp32"),
+    (320, "int8"),
+    (320, "fp32"),
+    (480, "int8"),
+    (480, "fp32"),
+    (640, "int8"),
+    (640, "fp32"),
+)
+FAMILIES = {
+    "cmu": {"prefix": "plate", "exports": EXPORTS, "key_prefix": ""},
+    "vrp": {"prefix": "vrp", "exports": VRP_EXPORTS, "key_prefix": "vrp-"},
+}
 DFL_NODE_NAME = "/model.22/dfl/conv/Conv"
 GIGA = 1_000_000_000
 OTHER_MAC_OPS = frozenset(
@@ -442,13 +458,16 @@ def analyze_model(path, *, expected_sha256=None, rel_path=None):
     }
 
 
-def build_report(root=ROOT):
+def build_report(root=ROOT, *, family="cmu"):
+    if family not in FAMILIES:
+        raise ValueError(f"Unknown model family: {family!r}")
+    spec = FAMILIES[family]
     root = Path(root)
     checks = load_sha256sums(root)
     models = {}
-    for size, precision in EXPORTS:
-        key = f"{size}-{precision}"
-        rel_path = f"models/plate-{key}.onnx"
+    for size, precision in spec["exports"]:
+        key = f"{spec['key_prefix']}{size}-{precision}"
+        rel_path = f"models/{spec['prefix']}-{size}-{precision}.onnx"
         entry = analyze_model(
             root / rel_path,
             expected_sha256=checks[rel_path],
@@ -484,9 +503,15 @@ def build_report(root=ROOT):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--family",
+        choices=tuple(FAMILIES),
+        default="cmu",
+        help="Shipped model family to analyze when --model is not given.",
+    )
+    parser.add_argument(
         "--model",
         type=Path,
-        help="Analyze a single ONNX file instead of the four shipped exports.",
+        help="Analyze a single ONNX file instead of a shipped export family.",
     )
     parser.add_argument(
         "--output",
@@ -504,7 +529,9 @@ def main(argv=None):
         parser.error("--model cannot be combined with --check")
 
     payload = (
-        analyze_model(args.model) if args.model is not None else build_report(ROOT)
+        analyze_model(args.model)
+        if args.model is not None
+        else build_report(ROOT, family=args.family)
     )
     rendered = json.dumps(payload, indent=2, allow_nan=False) + "\n"
 

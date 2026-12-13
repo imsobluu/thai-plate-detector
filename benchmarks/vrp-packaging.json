@@ -1,0 +1,44 @@
+{
+  "models": {
+    "vrp-256-int8": {
+      "source_sha256": "7d0d5860a276fd6133926ecd08a13fa14de9795cd406a28f13adf310de83be63",
+      "graph_sha256": "dda3afc19c48122c5f684caeafd870864ae9b679f81c93153448fd34fc6a8524",
+      "sha256": "3190f87a0a853749dd51128df82fa9d6ddf28b7a18893c5f429e7c7adb21b335"
+    },
+    "vrp-256-fp32": {
+      "source_sha256": "ac3017fe01167f6964e45af30dd5f7f380cc8598f168c3b152a9faf0998ae8bd",
+      "graph_sha256": "b5861fec621dd9b93693900d08f937fc0bea0c8f5b9326408d3aba8149790fe0",
+      "sha256": "27d65b650059013572541a4e028645d113cc7b7fd670aea2a906ee94e3ec9ed7"
+    },
+    "vrp-320-int8": {
+      "source_sha256": "44e06b19ff55eadaf7533dbb582306d09d17064683831668fde1b76d3decd337",
+      "graph_sha256": "1ca6339eacf18a074b0cf35b9a25fe0d553d4162db9461e656985b94f3246daf",
+      "sha256": "0c9fd241ab355fd2e3e7a34ce45264406b14d119ff67ec6e3b16ab1df23e3424"
+    },
+    "vrp-320-fp32": {
+      "source_sha256": "e309bf2e34eb618a9cfd88f3096b4fe0fd93db110b682c0bbc257c4dc26d492f",
+      "graph_sha256": "df6bc7d016d41081c84424ad705e4ea340eb1e62c58c95026922273afebd3e55",
+      "sha256": "125cc7bd399c47406c9f83b9d85da6d56adbc9c734bba38539500e53ea466475"
+    },
+    "vrp-480-int8": {
+      "source_sha256": "ad5294330eb6f1594689b9f015f62992369e2a4544af1b611531d89d32165d8d",
+      "graph_sha256": "91c4811b39fcc616588ada02631c60c2e448167e7fb646efa12c43e3f50a778b",
+      "sha256": "f1204abde9b99763a09869d8c576f8cdea11ef47172c64f3785a0ec6b0da89b2"
+    },
+    "vrp-480-fp32": {
+      "source_sha256": "a680667d2d487bbdcdb73eb4c3fa617507d46521978b01fd2aea33548fded630",
+      "graph_sha256": "2ffbb0cdb74c4cdb178be1dec84364feac0cbbd410d1f4d85d5649333bac2940",
+      "sha256": "17b1c84ea19d8030f3123d159dbb15e024b0bbbfcc59e9cbe8c906cb51777c7e"
+    },
+    "vrp-640-int8": {
+      "source_sha256": "a4d1ec935914335aec28c85483afc6dd2dda8e879192afc4a0f5848945311f44",
+      "graph_sha256": "1cae71bfb51b04dffc738a585e3b2af2567047279df35e14de86f3b6104c1966",
+      "sha256": "44f4be4e6d8c9ac3dd141cb7f6bb054168ec410f5b941579f628bd5076f7b3ca"
+    },
+    "vrp-640-fp32": {
+      "source_sha256": "a26d3deceb79aee485c71206aea38adb9f69acfb4442dc56fa4233c8b4de42be",
+      "graph_sha256": "14d32029210c661a60e1bcb3e00e9e06f0d9b03458e671e3328d9e8da2e99e18",
+      "sha256": "51fb71937f26086487c2bc010482733fecfe6e209f293d7046e9408b1527eb98"
+    }
+  }
+}
