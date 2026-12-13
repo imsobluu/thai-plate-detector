@@ -12,10 +12,14 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent
 
 
-def session(size=320, precision="int8"):
-    if size not in (256, 320) or precision not in ("int8", "fp32"):
+FAMILIES = {"cmu": (256, 320), "vrp": (256, 320, 480, 640)}
+
+
+def session(size=320, precision="int8", *, family="cmu"):
+    if size not in FAMILIES.get(family, ()) or precision not in ("int8", "fp32"):
         raise ValueError("Unknown export")
-    name = f"models/plate-{size}-{precision}.onnx"
+    prefix = "plate" if family == "cmu" else "vrp"
+    name = f"models/{prefix}-{size}-{precision}.onnx"
     checks = dict(
         line.split()[::-1] for line in (ROOT / "SHA256SUMS").read_text().splitlines()
     )
@@ -87,13 +91,16 @@ def detect(runtime, image, threshold=0.05, *, max_detections=3):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
-    parser.add_argument("--size", type=int, choices=(256, 320), default=320)
+    parser.add_argument("--family", choices=FAMILIES, default="cmu")
+    parser.add_argument("--size", type=int, default=320)
     parser.add_argument("--precision", choices=("int8", "fp32"), default="int8")
     parser.add_argument("--threshold", type=float, default=0.05)
     args = parser.parse_args()
+    if args.size not in FAMILIES[args.family]:
+        parser.error(f"Choose --size from {FAMILIES[args.family]} for {args.family}")
     with Image.open(args.image) as source:
         image = ImageOps.exif_transpose(source)
-        results = detect(session(args.size, args.precision), image, args.threshold)
+        results = detect(session(args.size, args.precision, family=args.family), image, args.threshold)
         print(
             json.dumps(
                 {"width": image.width, "height": image.height, "plates": results}

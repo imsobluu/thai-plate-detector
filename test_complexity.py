@@ -393,7 +393,10 @@ class PackagingTests(unittest.TestCase):
 
             self.assertEqual(
                 staged_sums.read_text(encoding="utf-8"),
-                (ROOT / "SHA256SUMS").read_text(encoding="utf-8"),
+                "".join(
+                    line for line in (ROOT / "SHA256SUMS").read_text().splitlines(True)
+                    if "  models/plate-" in line
+                ),
             )
             self.assertIsNone(LOCAL_PATH_RE.search(json.dumps(log)))
 

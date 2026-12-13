@@ -18,7 +18,7 @@ tags:
 
 # Thai plate detector
 
-Two YOLOv8n detectors locate plates in vehicle photos. Both resolutions are available as static INT8 and FP32 ONNX exports for single-threaded CPU inference. The Python library returns pixel boxes and confidence scores. A separate OCR model reads the plate characters.
+Six YOLOv8n detectors locate plates in vehicle photos. All resolutions are available as static INT8 and FP32 ONNX exports for single-threaded CPU inference. The Python library returns pixel boxes and confidence scores. A separate OCR model reads the plate characters.
 
 > **Source:** This document is maintained at [`docs/MODEL_CARD.md`](https://github.com/imsobluu/thai-plate-detector/blob/main/docs/MODEL_CARD.md) in the [GitHub repository](https://github.com/imsobluu/thai-plate-detector) and published as the Hugging Face model card on [`imsobluu/thai-plate-detector`](https://huggingface.co/imsobluu/thai-plate-detector).
 
@@ -28,17 +28,68 @@ Two YOLOv8n detectors locate plates in vehicle photos. Both resolutions are avai
 |---|---|
 | **Task** | Single-class object detection (`plate`, label ID `0`) |
 | **Base architecture** | [Ultralytics YOLOv8n](https://github.com/ultralytics/ultralytics) (`yolov8n.pt`, COCO pretrained) |
-| **Shipped variants** | `plate-320-int8.onnx` *(default)*, `plate-320-fp32.onnx`, `plate-256-int8.onnx`, `plate-256-fp32.onnx` |
+| **CMU variants** | `plate-320-int8.onnx` *(default)*, `plate-320-fp32.onnx`, `plate-256-int8.onnx`, `plate-256-fp32.onnx` |
+| **VRP variants** | `vrp-{256,320,480,640}-{int8,fp32}.onnx` |
 | **Export format** | ONNX opset 17; static MinMax QDQ INT8 (`QInt8` activations, symmetric per-channel `QInt8` weights on 63/64 `Conv` nodes; `/model.22/dfl/conv/Conv` kept in FP32) and FP32 |
-| **Input tensor** | `images`: `float32` NCHW `[1, 3, S, S]` (`S ∈ {256, 320}`), RGB, bilinear aspect-preserving resize centered on `(114, 114, 114)` padding, scaled by `1 / 255` |
-| **Output tensor** | `output0`: `float32` `[1, 5, N]` (`N = 2100` at `320`, `N = 1344` at `256`), channels `[cx, cy, w, h, score]` in input-tensor pixels |
+| **Input tensor** | `images`: `float32` NCHW `[1, 3, S, S]` (`S ∈ {256, 320, 480, 640}`), RGB, bilinear aspect-preserving resize centered on `(114, 114, 114)` padding, scaled by `1 / 255` |
+| **Output tensor** | `output0`: `float32` `[1, 5, N]` (`N = 2100` at `320`, `N = 1344` at `256`, `4725` at `480`, `8400` at `640`), channels `[cx, cy, w, h, score]` in input-tensor pixels |
 | **Inference runtime** | ONNX Runtime CPU (`onnxruntime==1.31.1`, `CPUExecutionProvider`, 1 intra/inter thread, `ORT_SEQUENTIAL`, spinning disabled) |
-| **Training & calibration data** | [CMU Thailand License Plates v1](https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl) (`141` training images / `142` boxes; `52` validation images / `52` boxes; `7` test images held out) |
+| **CMU training & calibration data** | [CMU Thailand License Plates v1](https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl) (`141` training images / `142` boxes; `52` validation images / `52` boxes; `7` test images held out) |
 | **Integrity manifest** | [`SHA256SUMS`](https://github.com/imsobluu/thai-plate-detector/blob/main/SHA256SUMS) (verified by [`detect.py`](https://github.com/imsobluu/thai-plate-detector/blob/main/detect.py) before loading) |
 | **License** | [GNU AGPL v3](https://github.com/imsobluu/thai-plate-detector/blob/main/LICENSE) |
 | **Repositories** | [GitHub (`imsobluu/thai-plate-detector`)](https://github.com/imsobluu/thai-plate-detector) · [Hugging Face (`imsobluu/thai-plate-detector`)](https://huggingface.co/imsobluu/thai-plate-detector) |
 
+## VRP models
+
+These eight exports use [Vehicle Registration Plates v1](https://universe.roboflow.com/augmented-startups/vehicle-registration-plates-trudk/dataset/1) from Augmented Startups ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), via the [pinned COCO archives](https://huggingface.co/datasets/keremberke/license-plate-object-detection/tree/a51194c739991abb50ac8afe14704aa99a66cf51/data). Each size was fine-tuned separately from YOLOv8n on 6,176 images for 15 epochs on a Colab T4. We selected checkpoints on 1,765 validation images and calibrated INT8 with 160 letterboxed training images. The country mix is unverified.
+
+```sh
+python detect.py photo.jpg --family vrp --size 480 --precision int8
+```
+
+In Python, use `session(480, "int8", family="vrp")`. The default remains CMU 320 INT8. Choose a size trained for your intended use and test it on your camera footage.
+
+### VRP test accuracy
+
+Each row measures the linked ONNX file on **882 test images with 902 labeled plates**. Precision, recall and F1 use score > 0.05, up to three boxes and IoU ≥ 0.50. COCO AP uses up to 100 boxes and a score floor of zero. Both apply NMS at IoU 0.45.
+
+| Download | AP50 | AP50–95 | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| [256 INT8](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-256-int8.onnx) | 96.35% | 67.95% | 91.17% | 96.12% | 93.58% |
+| [256 FP32](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-256-fp32.onnx) | 96.39% | 68.34% | 91.54% | 96.01% | 93.72% |
+| [320 INT8](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-320-int8.onnx) | 97.04% | 68.86% | 93.08% | 96.90% | 94.95% |
+| [320 FP32](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-320-fp32.onnx) | 97.41% | 69.02% | 93.18% | 97.01% | 95.06% |
+| [480 INT8](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-480-int8.onnx) | 97.90% | 70.28% | 96.93% | 97.89% | 97.41% |
+| [480 FP32](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-480-fp32.onnx) | 97.92% | 70.54% | 96.82% | 97.78% | 97.30% |
+| [640 INT8](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-640-int8.onnx) | 98.71% | 70.66% | 94.26% | 98.23% | 96.20% |
+| [640 FP32](https://github.com/imsobluu/thai-plate-detector/blob/main/models/vrp-640-fp32.onnx) | 98.69% | 70.84% | 93.86% | 98.34% | 96.05% |
+
+[Full test results](https://github.com/imsobluu/thai-plate-detector/blob/main/benchmarks/vrp-test.json) include AP75, size breakdowns and 95% exact binomial intervals. Near-duplicate scenes and multiple plates per photo can make those intervals optimistic. To reproduce the evaluation, install `pycocotools==2.0.11` alongside the runtime requirements and run [`python vrp_eval.py /path/to/test.zip`](https://github.com/imsobluu/thai-plate-detector/blob/main/vrp_eval.py).
+
+### LH field comparison
+
+The private LH sample contains 41 validation photos and 38 test photos from three groups per split. The existing RT-DETR detector supplied the reference crops. A separate reader returned normalized plate text on 12 photos per split. **OCR agreement** counts identical lists of normalized readings on those photos. A mismatch can reflect an error by either system. Human-verified accuracy and downstream case outcomes remain unknown.
+
+| Export | Mean / p95 ms | Peak MiB | Matched boxes, test / 50 | Extra boxes, test | OCR agreement, validation / test |
+|---|---:|---:|---:|---:|---:|
+| 256 INT8 | 35.7 / 69.8 | 96.0 | 18 | 60 | 11/12 · 11/12 |
+| 256 FP32 | 68.1 / 96.3 | 98.8 | 18 | 57 | 10/12 · 11/12 |
+| 320 INT8 | 52.6 / 85.1 | 97.8 | 21 | 28 | 10/12 · 11/12 |
+| 320 FP32 | 98.4 / 159.6 | 103.9 | 20 | 38 | 11/12 · 11/12 |
+| 480 INT8 | 91.8 / 116.7 | 117.3 | 17 | 18 | 11/12 · 11/12 |
+| 480 FP32 | 173.8 / 208.6 | 118.7 | 18 | 21 | 11/12 · 11/12 |
+| 640 INT8 | 127.8 / 171.4 | 148.2 | 19 | 26 | 12/12 · 10/12 |
+| 640 FP32 | 270.7 / 291.8 | 140.2 | 20 | 32 | 12/12 · 11/12 |
+
+At the shared 0.05 cutoff, **256 INT8** was fastest. **480 INT8** produced fewer unmatched boxes with the same test OCR agreement. Additional crops can increase OCR cost. The small sample limits conclusions about other cameras.
+
+The [aggregate LH report](https://github.com/imsobluu/thai-plate-detector/blob/main/benchmarks/vrp-lh.json) covers single-threaded CPU inference on Linux ARM64 with 0.5 vCPU, 512 MiB and no swap. After four warmups, each export processed the validation photos three times (123 timings). Latency includes decoding, resize, inference and NMS. Disk reads, OCR and queue time are excluded. Extra boxes have no reference match. The cutoff was fixed across sizes for this comparison. The 256 INT8 model had previously been evaluated on this test split at 0.50.
+
+Training logs for [256](https://github.com/imsobluu/thai-plate-detector/blob/main/training/vrp-256.csv), [320](https://github.com/imsobluu/thai-plate-detector/blob/main/training/vrp-320.csv), [480](https://github.com/imsobluu/thai-plate-detector/blob/main/training/vrp-480.csv) and [640](https://github.com/imsobluu/thai-plate-detector/blob/main/training/vrp-640.csv) report validation metrics before quantization. The runs used AdamW, initial learning rate 0.001, batch size 64, seed 17, mixed precision, and no mosaic or flips. The exported graph is unchanged by the release metadata update.
+
 ## Model variants and tradeoff summary
+
+The following comparisons and training notes cover the **CMU family**. VRP is an external evaluation set for CMU and an in-domain test for the [VRP family](#vrp-models).
 
 | Export | MiB | Conv GFLOPs | Mean / p95 ms | RSS MiB | CMU AP50–95 | VRP AP50–95 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -49,7 +100,7 @@ Two YOLOv8n detectors locate plates in vehicle photos. Both resolutions are avai
 
 **For unfamiliar cameras**, compare against YOLOv9-T 384 before deploying. At a shared score cutoff of 0.05 it found 862 of 902 plates on VRP, versus 511 for 320 INT8. The tradeoff was higher CMU pipeline latency (153.6 vs 44.3 ms). The baselines' training overlap with VRP is unknown.
 
-All four exports have **3,005,827 learned parameters** after fusion. [Nominal compute](https://github.com/imsobluu/thai-plate-detector/blob/main/benchmarks/complexity.json) counts convolution only, at two operations per multiply-accumulate for either precision. The 256 and 320 models use 0.647 and 1.010 GMAC per image respectively. INT8 reduces storage and changes arithmetic precision. It leaves the operation count unchanged.
+All four CMU exports have **3,005,827 learned parameters** after fusion. [Nominal compute](https://github.com/imsobluu/thai-plate-detector/blob/main/benchmarks/complexity.json) counts convolution only, at two operations per multiply-accumulate for either precision. The 256 and 320 models use 0.647 and 1.010 GMAC per image respectively. INT8 reduces storage and changes arithmetic precision. It leaves the operation count unchanged.
 
 Times cover ZIP read through filtered boxes on Linux ARM64, 0.5 vCPU and 512 MiB. AP uses 52 CMU validation images and 882 external Vehicle Registration Plates (VRP) test images. See the [six-model comparison](https://github.com/imsobluu/thai-plate-detector/blob/main/docs/BENCHMARKS.md) for timing boundaries, negative scenes, baselines and raw results.
 
@@ -87,7 +138,8 @@ python detect.py photo.jpg --size 320 --precision int8 --threshold 0.05
 
 | CLI flag | Default | Valid values |
 |---|---|---|
-| `--size` | `320` | `256`, `320` |
+| `--family` | `cmu` | `cmu`, `vrp` |
+| `--size` | `320` | Both families support `256` and `320`. VRP also supports `480` and `640`. |
 | `--precision` | `int8` | `int8`, `fp32` |
 | `--threshold` | `0.05` | Float in `[0, 1]` (keeps scores strictly `> threshold`) |
 
@@ -127,11 +179,13 @@ with Image.open("photo.jpg") as src:
 
 - **Plate character reading (OCR):** These models locate bounding boxes only and do not transcribe text, provinces, or plate categories.
 - **Unattended enforcement or consequential automation:** Do not deploy for automated ticketing, tolling, gate access denial, law enforcement, or vehicle tracking without domain-specific validation, error monitoring, and human review.
-- **Pre-cropped or full-frame plate inputs:** Empirically, all four exports missed `709/709` plates (`0.00%` recall) on the AU Parking v4 `half_or_more` slice where plates occupied `≥ 50%` of frame width (including `657` full-frame boxes).
+- **Pre-cropped or full-frame plate inputs:** Empirically, all four CMU exports missed `709/709` plates (`0.00%` recall) on the AU Parking v4 `half_or_more` slice where plates occupied `≥ 50%` of frame width (including `657` full-frame boxes).
 - **Unvalidated domain shifts or empty-scene streams:** We have limited evidence on negative scenes and no dedicated validation for nighttime/low-light CCTV, heavy rain/motion blur, or dense multi-vehicle scenes with more than three plates (unless `max_detections` is raised in Python and re-validated).
 - **Safety-critical or real-time automotive control systems.**
 
 ## Evaluation results
+
+This section evaluates the CMU exports. See [VRP test accuracy](#vrp-test-accuracy) for the VRP-trained exports.
 
 ### In-domain evaluation (CMU Thailand License Plates v1)
 
@@ -189,7 +243,7 @@ FPPI means false positive boxes per image. We visually selected 97 COCO128 scene
 
 [Full external results](https://github.com/imsobluu/thai-plate-detector/blob/main/benchmarks/external.json) · [Evaluation and audit instructions](https://github.com/imsobluu/thai-plate-detector/blob/main/docs/BENCHMARKS.md)
 
-All four shipped ONNX exports (evaluated at repository revision [`a6c28f0`](https://github.com/imsobluu/thai-plate-detector/tree/a6c28f0), matching all four SHA-256 digests in [`SHA256SUMS`](https://github.com/imsobluu/thai-plate-detector/blob/main/SHA256SUMS)) were tested without retraining on two external CC BY 4.0 test splits on local macOS CPU. Each dataset was scored separately using the identical protocol as [`accuracy.py`](https://github.com/imsobluu/thai-plate-detector/blob/main/accuracy.py): COCO single-class bbox AP/AR (`score > 0`, `maxDets = 100`) and fixed-cutoff precision/recall/F1 (`score > 0.05`, top 3, greedy IoU `≥ 0.50`), both with NMS `0.45`.
+All four CMU ONNX exports (evaluated at repository revision [`a6c28f0`](https://github.com/imsobluu/thai-plate-detector/tree/a6c28f0), matching all four SHA-256 digests in [`SHA256SUMS`](https://github.com/imsobluu/thai-plate-detector/blob/main/SHA256SUMS)) were tested without retraining on two external CC BY 4.0 test splits on local macOS CPU. Each dataset was scored separately using the identical protocol as [`accuracy.py`](https://github.com/imsobluu/thai-plate-detector/blob/main/accuracy.py): COCO single-class bbox AP/AR (`score > 0`, `maxDets = 100`) and fixed-cutoff precision/recall/F1 (`score > 0.05`, top 3, greedy IoU `≥ 0.50`), both with NMS `0.45`.
 
 - **Overlap screening:** Neither external split contained exact grayscale pixel matches or `32 × 32` grayscale Pearson correlation `≥ 0.95` against any of the `200` CMU v1 images, and neither contained exact duplicates within its split. Similar scenes within each split were retained (`4` AU and `14` VRP images matched at least one earlier image in the same split at correlation `≥ 0.95`). This screen does not rule out common upstream sources or related frames.
 
@@ -208,7 +262,7 @@ All four shipped ONNX exports (evaluated at repository revision [`a6c28f0`](http
 
 #### Detection accuracy by plate size on VRP
 
-**Small plates are a weak point.** No CMU training or evaluation plate fell into the COCO small category. On VRP, all four models scored below 3% AP50–95 for small plates. Test distant plates on your target cameras before relying on the detector.
+**Small plates are a weak point.** No CMU training or evaluation plate fell into the COCO small category. On VRP, all four CMU models scored below 3% AP50–95 for small plates. Test distant plates on your target cameras before relying on the detector.
 
 | Export | Small (151) | Medium (707) | Large (44) |
 |---|---:|---:|---:|
@@ -282,7 +336,7 @@ At the shared cutoff, both baselines found more plates on VRP. The training over
 
 ### Known limitations and observed failure modes
 
-1. **Failure on pre-cropped / full-frame plates (`≥ 50%` width):** Across `708` images (`709` plates, `657` full-frame boxes) in the AU Parking v4 `half_or_more` slice, all four exports achieved `0/709` recall (`0.00%`, 95% CI `0.00%–0.52%`) while producing `38–55` false positives. The detectors require vehicle/scene context around the plate.
+1. **Failure on pre-cropped / full-frame plates (`≥ 50%` width):** Across `708` images (`709` plates, `657` full-frame boxes) in the AU Parking v4 `half_or_more` slice, all four CMU exports achieved `0/709` recall (`0.00%`, 95% CI `0.00%–0.52%`) while producing `38–55` false positives. The detectors require vehicle/scene context around the plate.
 2. **Domain, color, and preprocessing shift:** Zero-shot recall dropped from `98.08%` on CMU v1 validation to `54.88%–57.98%` on VRP (`mAP@50` `66.62%–68.96%`, `mAP@75` `28.77%–32.69%`) and `67.94%–69.47%` on AU `under_half` (grayscale, stretched squares with adaptive equalization). Expect reduced accuracy on unseen camera angles, weather, lighting, non-Thai plates, or heavily preprocessed imagery without fine-tuning.
 3. **Small training and in-domain test sets:** Training used `141` `640 × 640` CMU v1 images (`142` boxes), validation `52` images (`52` boxes), and test only `7` images (`7` boxes). In-domain test recall (`7/7`) has a wide exact 95% CI (`59.04%–100.00%`).
 4. **Exploratory `0.05` threshold and limited negative testing:** Neither CMU v1, VRP, nor AU Parking v4 contains empty plate-free scenes. Deploying at `threshold=0.05` on frames without vehicles or plates can produce false positives; calibrate the threshold on negative imagery from your target domain.
@@ -296,6 +350,8 @@ At the shared cutoff, both baselines found more plates on VRP. The training over
 - **Human oversight:** Do not rely on automated detections alone for high-stakes or consequential outcomes (such as fines, access revocation, or legal evidence); include human verification and domain-specific auditing.
 
 ## Training details and reproducibility
+
+These instructions rebuild the CMU family. For VRP, see the [training logs and configuration](#lh-field-comparison).
 
 ### Training and quantization procedure
 
@@ -342,7 +398,7 @@ The complexity check covers the published models. Run the packaging command afte
 
 - **License:** [GNU AGPL v3](https://github.com/imsobluu/thai-plate-detector/blob/main/LICENSE). Derived from [Ultralytics YOLOv8n](https://github.com/ultralytics/ultralytics) via fine-tuning, ONNX export, and static quantization; see [Ultralytics licensing](https://www.ultralytics.com/license).
 - **Training & in-domain evaluation dataset:** CMU, [Thailand License Plates v1](https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Polygon annotations were converted to enclosing rectangles; source images and labels are not redistributed in this repository.
-- **External evaluation datasets (used for zero-shot evaluation only; not used for training or calibration):**
+- **External evaluation datasets for CMU**
   - AU Parking, [AU Parking v4 (`license-plate-eql7j`)](https://universe.roboflow.com/au-parking-ffplf/license-plate-eql7j), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), evaluated via verified mirror [`llsrwsaint225/Thai-License-Plate-Dataset` (`test/` at `537587b2`)](https://github.com/llsrwsaint225/Thai-License-Plate-Dataset/tree/537587b2dbb1b622c5b0da373d4651d64e6b5f4c/test).
   - Vehicle Registration Plates (`test.zip`), [`keremberke/license-plate-object-detection` (`data/` at `a51194c7`)](https://huggingface.co/datasets/keremberke/license-plate-object-detection/tree/a51194c739991abb50ac8afe14704aa99a66cf51/data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

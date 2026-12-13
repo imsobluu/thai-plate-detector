@@ -23,8 +23,9 @@ Run the staged-diff privacy and hygiene checks in [AGENTS.md](AGENTS.md) before 
 
 ## Model weights, benchmarks, and documentation
 
+- Run [vrp_eval.py](vrp_eval.py) with the VRP COCO test ZIP after VRP weight changes. Verify the [test report](benchmarks/vrp-test.json) against each model digest. Regenerate the full manifest with `shasum -a 256 models/*.onnx > SHA256SUMS` after packaging.
 - Use synthetic fixtures in `test_detect.py` and `test_accuracy.py`; never commit or attach private images, dataset archives, or raw `.pt` checkpoints.
-- When updating weights or preprocessing, regenerate [SHA256SUMS](SHA256SUMS), evaluate all four exports (`256`/`320` × `int8`/`fp32`) on `--split valid` (never tune thresholds on `--split test`), and document data provenance, redistribution terms, and calibration split details.
+- When updating weights or preprocessing, regenerate [SHA256SUMS](SHA256SUMS), evaluate all four CMU exports (`256`/`320` × `int8`/`fp32`) on `--split valid` (never tune thresholds on `--split test`), and document data provenance, redistribution terms, and calibration split details.
 - **Dual-host documentation parity:** Whenever weights, metrics, CLI flags, or limitations change, update both [README.md](README.md) (GitHub developer launchpad; no YAML frontmatter, relative links) and [docs/MODEL_CARD.md](docs/MODEL_CARD.md) (Hugging Face Hub model card uploaded as HF `README.md`; HF-compliant YAML frontmatter including the `onnx` tag and absolute GitHub URLs).
 - **Reporting discipline:** Report exact sample counts and exact 95% Clopper-Pearson binomial confidence intervals for small-sample recall, keep full external dataset results separate from exploratory subgroups, and describe empirical cutoff behavior without claiming unverified causes.
 

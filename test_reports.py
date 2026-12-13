@@ -15,6 +15,28 @@ def report(key):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_vrp_exports(self):
+        public = report("vrp-test")
+        field = report("vrp-lh")["models"]
+        self.assertEqual(set(public), set(field))
+        self.assertEqual(len(public), 8)
+        manifest = dict(
+            line.split()[::-1] for line in (ROOT / "SHA256SUMS").read_text().splitlines()
+        )
+        for key, row in public.items():
+            with self.subTest(model=key):
+                self.assertEqual(row["sha256"], manifest[f"models/{key}.onnx"])
+                self.assertEqual(row["sha256"], field[key]["sha256"])
+                self.assertEqual(row["images"], 882)
+                self.assertEqual(row["tp"] + row["fn"], 902)
+                self.assertAlmostEqual(row["recall"], row["tp"] / 902)
+                self.assertEqual(field[key]["timing"]["memory"], 512 * 1024**2)
+                for split in ("validation", "test"):
+                    entry = field[key][split]
+                    total = entry.get("same_nonempty", entry.get("same_readable"))
+                    total += entry.get("changed_nonempty", entry.get("changed"))
+                    self.assertEqual(total + entry["lost"], 12)
+
     def test_common_exports(self):
         comparison = report("comparison")["models"]
         accuracy = report("accuracy")["models"]

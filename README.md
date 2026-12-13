@@ -4,15 +4,68 @@
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-imsobluu%2Fthai--plate--detector-yellow)](https://huggingface.co/imsobluu/thai-plate-detector)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](#quickstart)
 
-Find license plates in vehicle photos on a CPU. The two YOLOv8n detectors return boxes and scores. Reading the characters requires a separate OCR model.
+Find license plates in vehicle photos on a CPU. The six YOLOv8n detectors return boxes and scores. Reading the characters requires a separate OCR model.
 
-- **Start with 320 INT8** for 51 matches out of 52 validation plates, with no extra boxes.
-- **Choose 256 INT8 for speed** at 27.4 ms per image on a half CPU core. It found 51 plates with two extra boxes.
-- **Check your camera footage first.** On the external Vehicle Registration Plates (VRP) set, 320 INT8 found 511 of 902 plates. It missed every plate in the AU Parking group with large annotations.
+- **Start with CMU 320 INT8** for 51 matches out of 52 validation plates, with no extra boxes.
+- **Choose CMU 256 INT8 for speed** at 27.4 ms per image on a half CPU core. It found 51 plates with two extra boxes.
+- **Try the [VRP family](#vrp-models)** for four input sizes from 256 to 640.
+- **Check your camera footage first.** On the external Vehicle Registration Plates (VRP) set, CMU 320 INT8 found 511 of 902 plates. It missed every plate in the AU Parking group with large annotations.
 - **Use locally** with Python and ONNX Runtime. The loader verifies the model checksum before inference.
 - **Inspect the evidence** in the [comparison](docs/BENCHMARKS.md), [accuracy evaluation](#detection-accuracy) and [Hugging Face model card](docs/MODEL_CARD.md).
 
 ## Choose a model
+
+## VRP models
+
+These eight exports use [Vehicle Registration Plates v1](https://universe.roboflow.com/augmented-startups/vehicle-registration-plates-trudk/dataset/1) from Augmented Startups ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), via the [pinned COCO archives](https://huggingface.co/datasets/keremberke/license-plate-object-detection/tree/a51194c739991abb50ac8afe14704aa99a66cf51/data). Each size was fine-tuned separately from YOLOv8n on 6,176 images for 15 epochs on a Colab T4. We selected checkpoints on 1,765 validation images and calibrated INT8 with 160 letterboxed training images. The country mix is unverified.
+
+```sh
+python detect.py photo.jpg --family vrp --size 480 --precision int8
+```
+
+In Python, use `session(480, "int8", family="vrp")`. The default remains CMU 320 INT8. Choose a size trained for your intended use and test it on your camera footage.
+
+### VRP test accuracy
+
+Each row measures the linked ONNX file on **882 test images with 902 labeled plates**. Precision, recall and F1 use score > 0.05, up to three boxes and IoU ≥ 0.50. COCO AP uses up to 100 boxes and a score floor of zero. Both apply NMS at IoU 0.45.
+
+| Download | AP50 | AP50–95 | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| [256 INT8](models/vrp-256-int8.onnx) | 96.35% | 67.95% | 91.17% | 96.12% | 93.58% |
+| [256 FP32](models/vrp-256-fp32.onnx) | 96.39% | 68.34% | 91.54% | 96.01% | 93.72% |
+| [320 INT8](models/vrp-320-int8.onnx) | 97.04% | 68.86% | 93.08% | 96.90% | 94.95% |
+| [320 FP32](models/vrp-320-fp32.onnx) | 97.41% | 69.02% | 93.18% | 97.01% | 95.06% |
+| [480 INT8](models/vrp-480-int8.onnx) | 97.90% | 70.28% | 96.93% | 97.89% | 97.41% |
+| [480 FP32](models/vrp-480-fp32.onnx) | 97.92% | 70.54% | 96.82% | 97.78% | 97.30% |
+| [640 INT8](models/vrp-640-int8.onnx) | 98.71% | 70.66% | 94.26% | 98.23% | 96.20% |
+| [640 FP32](models/vrp-640-fp32.onnx) | 98.69% | 70.84% | 93.86% | 98.34% | 96.05% |
+
+[Full test results](benchmarks/vrp-test.json) include AP75, size breakdowns and 95% exact binomial intervals. Near-duplicate scenes and multiple plates per photo can make those intervals optimistic. To reproduce the evaluation, install `pycocotools==2.0.11` alongside the runtime requirements and run [`python vrp_eval.py /path/to/test.zip`](vrp_eval.py).
+
+### LH field comparison
+
+The private LH sample contains 41 validation photos and 38 test photos from three groups per split. The existing RT-DETR detector supplied the reference crops. A separate reader returned normalized plate text on 12 photos per split. **OCR agreement** counts identical lists of normalized readings on those photos. A mismatch can reflect an error by either system. Human-verified accuracy and downstream case outcomes remain unknown.
+
+| Export | Mean / p95 ms | Peak MiB | Matched boxes, test / 50 | Extra boxes, test | OCR agreement, validation / test |
+|---|---:|---:|---:|---:|---:|
+| 256 INT8 | 35.7 / 69.8 | 96.0 | 18 | 60 | 11/12 · 11/12 |
+| 256 FP32 | 68.1 / 96.3 | 98.8 | 18 | 57 | 10/12 · 11/12 |
+| 320 INT8 | 52.6 / 85.1 | 97.8 | 21 | 28 | 10/12 · 11/12 |
+| 320 FP32 | 98.4 / 159.6 | 103.9 | 20 | 38 | 11/12 · 11/12 |
+| 480 INT8 | 91.8 / 116.7 | 117.3 | 17 | 18 | 11/12 · 11/12 |
+| 480 FP32 | 173.8 / 208.6 | 118.7 | 18 | 21 | 11/12 · 11/12 |
+| 640 INT8 | 127.8 / 171.4 | 148.2 | 19 | 26 | 12/12 · 10/12 |
+| 640 FP32 | 270.7 / 291.8 | 140.2 | 20 | 32 | 12/12 · 11/12 |
+
+At the shared 0.05 cutoff, **256 INT8** was fastest. **480 INT8** produced fewer unmatched boxes with the same test OCR agreement. Additional crops can increase OCR cost. The small sample limits conclusions about other cameras.
+
+The [aggregate LH report](benchmarks/vrp-lh.json) covers single-threaded CPU inference on Linux ARM64 with 0.5 vCPU, 512 MiB and no swap. After four warmups, each export processed the validation photos three times (123 timings). Latency includes decoding, resize, inference and NMS. Disk reads, OCR and queue time are excluded. Extra boxes have no reference match. The cutoff was fixed across sizes for this comparison. The 256 INT8 model had previously been evaluated on this test split at 0.50.
+
+Training logs for [256](training/vrp-256.csv), [320](training/vrp-320.csv), [480](training/vrp-480.csv) and [640](training/vrp-640.csv) report validation metrics before quantization. The runs used AdamW, initial learning rate 0.001, batch size 64, seed 17, mixed precision, and no mosaic or flips. The exported graph is unchanged by the release metadata update.
+
+### CMU models
+
+The remaining benchmarks cover the CMU family, trained on Thailand License Plates v1. These models use VRP only for external evaluation.
 
 | Export | MiB | Conv GFLOPs | Mean / p95 ms | RSS MiB | CMU AP50–95 | VRP AP50–95 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -23,7 +76,7 @@ Find license plates in vehicle photos on a CPU. The two YOLOv8n detectors return
 
 **For unfamiliar cameras**, compare against YOLOv9-T 384 before deploying. At a shared score cutoff of 0.05 it found 862 of 902 plates on VRP, versus 511 for 320 INT8. The tradeoff was higher CMU pipeline latency (153.6 vs 44.3 ms). The baselines' training overlap with VRP is unknown.
 
-All four exports have **3,005,827 learned parameters** after fusion. [Nominal compute](benchmarks/complexity.json) counts convolution only, at two operations per multiply-accumulate for either precision. The 256 and 320 models use 0.647 and 1.010 GMAC per image respectively. INT8 reduces storage and changes arithmetic precision. It leaves the operation count unchanged.
+All four CMU exports have **3,005,827 learned parameters** after fusion. [Nominal compute](benchmarks/complexity.json) counts convolution only, at two operations per multiply-accumulate for either precision. The 256 and 320 models use 0.647 and 1.010 GMAC per image respectively. INT8 reduces storage and changes arithmetic precision. It leaves the operation count unchanged.
 
 Times cover ZIP read through filtered boxes on Linux ARM64, 0.5 vCPU and 512 MiB. AP uses 52 CMU validation images and 882 VRP test images. See the [six-model comparison](docs/BENCHMARKS.md) for timing boundaries, negative scenes, baselines and raw results.
 
@@ -56,7 +109,8 @@ python detect.py photo.jpg --size 320 --precision int8 --threshold 0.05
 
 | Flag | Default | Valid values |
 |---|---|---|
-| `--size` | `320` | `256`, `320` |
+| `--family` | `cmu` | `cmu`, `vrp` |
+| `--size` | `320` | Both families support `256` and `320`. VRP also supports `480` and `640`. |
 | `--precision` | `int8` | `int8`, `fp32` |
 | `--threshold` | `0.05` | Float in `[0, 1]` (keeps scores strictly `> threshold`) |
 
@@ -156,7 +210,7 @@ FPPI means false positive boxes per image. We visually selected 97 COCO128 scene
 
 [Full external results](benchmarks/external.json) · [Evaluation and audit instructions](docs/BENCHMARKS.md)
 
-To measure out-of-distribution generalization without retraining, all four shipped ONNX exports (verified against [SHA256SUMS](SHA256SUMS) at commit `a6c28f0`) were evaluated separately on two external CC BY 4.0 test splits on local macOS CPU using the exact same accuracy protocol as [accuracy.py](accuracy.py) (COCO single-class bbox AP/AR with `score > 0` and `maxDets = 100`; precision, recall, and F1 at `score > 0.05`, top 3, greedy IoU `≥ 0.50`; NMS `0.45`).
+To measure out-of-distribution generalization without retraining, all four CMU ONNX exports (verified against [SHA256SUMS](SHA256SUMS) at commit `a6c28f0`) were evaluated separately on two external CC BY 4.0 test splits on local macOS CPU using the exact same accuracy protocol as [accuracy.py](accuracy.py) (COCO single-class bbox AP/AR with `score > 0` and `maxDets = 100`; precision, recall, and F1 at `score > 0.05`, top 3, greedy IoU `≥ 0.50`; NMS `0.45`).
 
 - **Overlap screen:** Neither external split had exact grayscale pixel matches or `32 × 32` grayscale Pearson correlation `≥ 0.95` against any of the `200` CMU v1 images, and neither contained exact within-split duplicates. Similar scenes within each split were retained (`4` AU and `14` VRP images matched an earlier sample in the same split at correlation `≥ 0.95`). This screen does not rule out common upstream sources or related video frames.
 
@@ -173,7 +227,7 @@ Source: [keremberke/license-plate-object-detection (`data/` at `a51194c7`)](http
 
 #### Detection accuracy by plate size on VRP
 
-**Small plates are a weak point.** No CMU training or evaluation plate fell into the COCO small category. On VRP, all four models scored below 3% AP50–95 for small plates. Test distant plates on your target cameras before relying on the detector.
+**Small plates are a weak point.** No CMU training or evaluation plate fell into the COCO small category. On VRP, all four CMU models scored below 3% AP50–95 for small plates. Test distant plates on your target cameras before relying on the detector.
 
 | Export | Small (151) | Medium (707) | Large (44) |
 |---|---:|---:|---:|
@@ -257,7 +311,7 @@ At the shared cutoff, both baselines found more plates on VRP. The training over
 - **Intended use:** Local, CPU-only bounding-box detection of Thai vehicle license plates in full-vehicle photographs (for example, cropping regions for downstream OCR or redaction/blurring pipelines).
 - **Out of scope:** Character recognition (OCR), unattended enforcement, ticketing, access control, surveillance tracking, or any consequential decision made without human review and domain validation.
 - **Empirically observed failure modes:**
-  - *Pre-cropped / full-frame plates (`≥ 50%` of frame width):* All four exports scored `0/709` (`0.00%` recall, 95% CI `0.00%–0.52%`) on the AU `half_or_more` slice while emitting `38–55` false positives. Do not feed tight plate crops into this detector.
+  - *Pre-cropped / full-frame plates (`≥ 50%` of frame width):* All four CMU exports scored `0/709` (`0.00%` recall, 95% CI `0.00%–0.52%`) on the AU `half_or_more` slice while emitting `38–55` false positives. Do not feed tight plate crops into this detector.
   - *Domain and preprocessing shift:* Zero-shot recall dropped to `54.88%–57.98%` on VRP (unverified country mix) and `67.94%–69.47%` on AU `under_half` (grayscale, stretched squares with adaptive equalization).
   - *Small training and negative samples:* Fine-tuned on `141` `640 × 640` CMU v1 images (`142` plates); neither CMU v1, VRP, nor AU includes empty plate-free scenes, and `0.05` is an exploratory cutoff that can emit false positives on background imagery.
   - *Output cap & EXIF boundary:* The CLI caps outputs at `3` detections per image (Python `detect()` accepts `max_detections` up to `100`) and only the CLI applies `ImageOps.exif_transpose`.
@@ -307,7 +361,7 @@ The complexity check covers the published models. Run the packaging command afte
 
 - **Code and weights:** Released under [GNU AGPL v3](LICENSE). Derived from [Ultralytics YOLOv8n](https://github.com/ultralytics/ultralytics) through fine-tuning, ONNX export, and quantization. See [Ultralytics licensing](https://www.ultralytics.com/license).
 - **Training & in-domain evaluation dataset:** CMU, [Thailand License Plates v1](https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Polygon labels were converted to enclosing rectangles; images and labels are excluded from this repository.
-- **External evaluation datasets (zero-shot evaluation only; not used for training or calibration):**
+- **External evaluation datasets for CMU**
   - AU Parking, [AU Parking v4 (`license-plate-eql7j`)](https://universe.roboflow.com/au-parking-ffplf/license-plate-eql7j), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), evaluated via the verified GitHub mirror [llsrwsaint225/Thai-License-Plate-Dataset (`test/` at `537587b2`)](https://github.com/llsrwsaint225/Thai-License-Plate-Dataset/tree/537587b2dbb1b622c5b0da373d4651d64e6b5f4c/test).
   - Vehicle Registration Plates (`test.zip`), [keremberke/license-plate-object-detection (`data/` at `a51194c7`)](https://huggingface.co/datasets/keremberke/license-plate-object-detection/tree/a51194c739991abb50ac8afe14704aa99a66cf51/data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
@@ -327,7 +381,7 @@ If you use these weights or evaluation scripts, please cite this repository alon
 
 ## Working with an agent
 
-Ask your coding agent to read [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md), verify [SHA256SUMS](SHA256SUMS), run `python -m unittest -q`, evaluate all four exports (`256`/`320` × `int8`/`fp32`) before changing preprocessing or weights, and keep `README.md` and [docs/MODEL_CARD.md](docs/MODEL_CARD.md) synchronized.
+Ask your coding agent to read [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md), verify [SHA256SUMS](SHA256SUMS), run `python -m unittest -q`, evaluate all four CMU exports (`256`/`320` × `int8`/`fp32`) before changing preprocessing or weights, and keep `README.md` and [docs/MODEL_CARD.md](docs/MODEL_CARD.md) synchronized.
 
 ---
 

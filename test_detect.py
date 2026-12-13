@@ -16,6 +16,17 @@ class Tests(unittest.TestCase):
                     self.assertEqual(model.get_inputs()[0].shape, [1, 3, side, side])
                     self.assertEqual(detect(model, Image.new("RGB", (400, 300)), 1), [])
 
+    def test_vrp(self):
+        for side in (256, 320, 480, 640):
+            for precision in ("fp32", "int8"):
+                runtime = session(side, precision, family="vrp")
+                self.assertEqual(runtime.get_inputs()[0].shape, [1, 3, side, side])
+                for size in ((210, 450), (450, 210)):
+                    self.assertEqual(detect(runtime, Image.new("RGB", size), 1), [])
+        for family, side in [("cmu", 480), ("other", 256), ("vrp", 384)]:
+            with self.assertRaises(ValueError):
+                session(side, family=family)
+
     def test_letterbox_and_suppression(self):
         raw = np.zeros((1, 5, 1344), dtype=np.float32)
         raw[0, :, :2] = [[128, 128], [128, 128], [128, 128], [64, 64], [0.9, 0.8]]
