@@ -1,10 +1,10 @@
 """Compute exact fused parameter counts and Conv-only MACs/FLOPs for ONNX exports.
 
 Run in an isolated Python 3.12 environment with inference dependencies plus onnx==1.23.2:
-    python training/complexity.py --output benchmarks/complexity.json
-    python training/complexity.py --check benchmarks/complexity.json
-    python training/complexity.py --family vrp --output benchmarks/vrp-complexity.json
-    python training/complexity.py --family vrp --check benchmarks/vrp-complexity.json
+    python training/complexity.py --output benchmarks/results/complexity.json
+    python training/complexity.py --check benchmarks/results/complexity.json
+    python training/complexity.py --family vrp --output benchmarks/results/vrp-complexity.json
+    python training/complexity.py --family vrp --check benchmarks/results/vrp-complexity.json
     python training/complexity.py --model path/to/model.onnx
 """
 

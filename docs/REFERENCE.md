@@ -8,23 +8,25 @@ This experiment evaluates all 12 YOLOv8n exports and one RT-DETRv2 reference on 
 
 AP is COCO bounding-box average precision for one class. AP50 uses IoU 0.50. AP50–95 averages ten IoU thresholds from 0.50 to 0.95. Precision and recall use the three highest-scoring detections above 0.05 and one-to-one matching at IoU ≥ 0.50. The AP calculation uses up to 100 predictions with scores above zero. YOLOv8n applies NMS at IoU 0.45. RT-DETR uses its ranked queries without NMS.
 
-| Model | Input | Precision | Recall | AP50 | AP50–95 | Mean (ms) | p95 (ms) | Peak RSS (MiB) |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|
-| RT-DETRv2 FP32 | 640 | 83.87% | 100.00% | 100.00% | 66.05% | 4157.2 | 5686.1 | 440.5 |
-| CMU FP32 | 256 | 96.23% | 98.08% | 99.47% | 78.28% | 53.1 | 87.8 | 102.8 |
-| CMU INT8 | 256 | 96.23% | 98.08% | 99.59% | 77.43% | 43.0 | 96.5 | 91.8 |
-| CMU FP32 | 320 | 100.00% | 96.15% | 99.93% | 79.61% | 82.5 | 100.9 | 107.9 |
-| CMU INT8 | 320 | 100.00% | 98.08% | 99.93% | 79.46% | 42.8 | 83.4 | 94.7 |
-| VRP FP32 | 256 | 82.54% | 100.00% | 99.89% | 57.68% | 59.8 | 93.3 | 102.8 |
-| VRP INT8 | 256 | 81.25% | 100.00% | 99.89% | 56.45% | 31.2 | 65.0 | 91.9 |
-| VRP FP32 | 320 | 77.61% | 100.00% | 100.00% | 54.31% | 73.9 | 101.7 | 108.1 |
-| VRP INT8 | 320 | 74.29% | 100.00% | 100.00% | 54.66% | 37.2 | 74.5 | 94.6 |
-| VRP FP32 | 480 | 80.00% | 100.00% | 99.31% | 54.30% | 175.2 | 225.2 | 124.3 |
-| VRP INT8 | 480 | 80.00% | 100.00% | 99.31% | 53.76% | 77.8 | 99.1 | 112.8 |
-| VRP FP32 | 640 | 72.22% | 100.00% | 98.90% | 50.15% | 259.9 | 306.6 | 148.0 |
-| VRP INT8 | 640 | 74.29% | 100.00% | 99.21% | 48.95% | 127.9 | 183.2 | 144.0 |
+<!-- BEGIN GENERATED: reference-cmu-52 -->
+| Model | Input | Split status | Precision | Recall (TP/52) | AP50 | AP50–95 | Mean (ms) | p95 (ms) | Peak RSS (MiB) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| `RT-DETRv2 FP32` *(external)* | 640 | Transfer | 83.87% | 100.00% (52/52) | 100.00% | 66.05% | 4157.2 | 5686.1 | 440.5 |
+| `plate-320-int8` *(default)* | 320 | In-domain | 100.00% | 98.08% (51/52) | 99.93% | 79.46% | 42.8 | 83.4 | 94.7 |
+| `plate-320-fp32` | 320 | In-domain | 100.00% | 96.15% (50/52) | 99.93% | 79.61% | 82.5 | 100.9 | 107.9 |
+| `plate-256-int8` | 256 | In-domain | 96.23% | 98.08% (51/52) | 99.59% | 77.43% | 43.0 | 96.5 | 91.8 |
+| `plate-256-fp32` | 256 | In-domain | 96.23% | 98.08% (51/52) | 99.47% | 78.28% | 53.1 | 87.8 | 102.8 |
+| `vrp-256-int8` | 256 | Transfer | 81.25% | 100.00% (52/52) | 99.89% | 56.45% | 31.2 | 65.0 | 91.9 |
+| `vrp-256-fp32` | 256 | Transfer | 82.54% | 100.00% (52/52) | 99.89% | 57.68% | 59.8 | 93.3 | 102.8 |
+| `vrp-320-int8` | 320 | Transfer | 74.29% | 100.00% (52/52) | 100.00% | 54.66% | 37.2 | 74.5 | 94.6 |
+| `vrp-320-fp32` | 320 | Transfer | 77.61% | 100.00% (52/52) | 100.00% | 54.31% | 73.9 | 101.7 | 108.1 |
+| `vrp-480-int8` | 480 | Transfer | 80.00% | 100.00% (52/52) | 99.31% | 53.76% | 77.8 | 99.1 | 112.8 |
+| `vrp-480-fp32` | 480 | Transfer | 80.00% | 100.00% (52/52) | 99.31% | 54.30% | 175.2 | 225.2 | 124.3 |
+| `vrp-640-int8` | 640 | Transfer | 74.29% | 100.00% (52/52) | 99.21% | 48.95% | 127.9 | 183.2 | 144.0 |
+| `vrp-640-fp32` | 640 | Transfer | 72.22% | 100.00% (52/52) | 98.90% | 50.15% | 259.9 | 306.6 | 148.0 |
+<!-- END GENERATED: reference-cmu-52 -->
 
-A single missed plate changes recall by 1.92 percentage points. The sample contains no plate-free scenes. It cannot establish a background false-positive rate or predict accuracy on portrait evidence. The [full report](../benchmarks/reference.json) includes detection counts, confidence intervals, AP by size and individual latency samples.
+A single missed plate changes recall by 1.92 percentage points. The sample contains no plate-free scenes. It cannot establish a background false-positive rate or predict accuracy on portrait evidence. The [full report](../benchmarks/results/reference.json) includes detection counts, confidence intervals, AP by size and individual latency samples.
 
 ## Runtime protocol
 
@@ -49,15 +51,15 @@ Run from the repository root with Docker and cgroup v2. The input files must be 
 
 ```sh
 docker build -f Dockerfile.comparison -t plate-comparison .
-./run_reference.sh /path/to/cmu-v1.zip /path/to/model.ort /path/to/output
-python summarize_reference.py /path/to/output > comparison.json
+sh evaluation/run_reference.sh /path/to/cmu-v1.zip /path/to/model.ort /path/to/output
+python -m evaluation summarize-reference /path/to/output > runs/reference.json
 ```
 
-To measure a single YOLO export without the external model, use the same image and limits.
+To measure a single YOLO export without the external model, use the same image and limits:
 
 ```sh
 docker run --rm --read-only --cap-drop ALL --network none \
   --cpus=0.5 --memory=512m --memory-swap=512m \
   -v "$PWD:/repo:ro" -v /path/to/cmu-v1.zip:/cmu.zip:ro -w /repo \
-  --entrypoint python plate-comparison -B compare_reference.py vrp-480-int8 /cmu.zip
+  --entrypoint python plate-comparison -B -m evaluation compare-reference vrp-480-int8 /cmu.zip
 ```

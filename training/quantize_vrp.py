@@ -8,7 +8,8 @@ bilinear letterboxing, matching `detect.py`.
 
 Only the ONNX `description` metadata property is rewritten during stamping;
 weights, initializers, serialized graph bytes, opset, IR version, and all other
-metadata properties are verified unchanged.
+metadata properties are verified unchanged via the shared helpers in
+`training/package.py`.
 
 Run in an isolated Python 3.12 environment with inference dependencies plus
 onnx==1.23.2:
@@ -20,7 +21,7 @@ onnx==1.23.2:
         --sha256sums runs/vrp-staged/SHA256SUMS \\
         --verify-models-dir models \\
         --verify-sha256sums SHA256SUMS \\
-        --verify-vrp-packaging benchmarks/vrp-packaging.json
+        --verify-vrp-packaging benchmarks/results/vrp-packaging.json
 
     # Stamp a single raw VRP export with identical-graph verification
     python training/quantize_vrp.py stamp raw-480-fp32.onnx \\
@@ -30,15 +31,12 @@ onnx==1.23.2:
     python training/quantize_vrp.py verify \\
         --raw-dir /path/to/raw-vrp-exports \\
         --models-dir models --sha256sums SHA256SUMS \\
-        --vrp-packaging benchmarks/vrp-packaging.json
+        --vrp-packaging benchmarks/results/vrp-packaging.json
 """
 
 import argparse
-import hashlib
 import json
-import os
 import random
-import re
 import sys
 import tempfile
 import zipfile
@@ -56,8 +54,27 @@ from onnxruntime.quantization import (
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from training.package import (
+    LOCAL_PATH_RE,
+    PRECISIONS,
+    atomic_write_bytes,
+    format_sha256sums,
+    inspect_onnx_bytes,
+    load_manifest,
+    onnx_graph_sha256,
+    sha256_bytes,
+    stamp_onnx_bytes,
+    stamp_onnx_file,
+    validate_onnx_contract,
+    verify_onnx_pair,
+    write_or_print_json,
+    write_sha256sums,
+)
+
 VRP_SIZES = (256, 320, 480, 640)
-PRECISIONS = ("fp32", "int8")
 VRP_EXPORTS = (
     (256, "fp32"),
     (256, "int8"),
@@ -74,29 +91,35 @@ DFL_NODE_NAME = "/model.22/dfl/conv/Conv"
 VRP_DESCRIPTION = (
     "YOLOv8n license plate detector trained on Vehicle Registration Plates v1"
 )
-LOCAL_PATH_RE = re.compile(r"/(?:tmp|Users|home|content)/|[A-Za-z]:\\Users\\")
 
+# Backwards-compatible internal aliases
+_sha256_bytes = sha256_bytes
+_atomic_write_bytes = atomic_write_bytes
+_load_manifest = load_manifest
+_write_or_print = write_or_print_json
 
-def _sha256_bytes(data):
-    return hashlib.sha256(data).hexdigest()
-
-
-def _atomic_write_bytes(path, data):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent)
-    )
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp_name, path)
-    except Exception:
-        if os.path.exists(tmp_name):
-            os.unlink(tmp_name)
-        raise
+__all__ = [
+    "CALIBRATION_SAMPLES",
+    "CALIBRATION_SEED",
+    "DFL_NODE_NAME",
+    "LOCAL_PATH_RE",
+    "PRECISIONS",
+    "ROOT",
+    "VRP_DESCRIPTION",
+    "VRP_EXPORTS",
+    "VRP_SIZES",
+    "VrpCalibrationReader",
+    "build_parser",
+    "format_sha256sums",
+    "letterbox_array",
+    "main",
+    "quantize_vrp_model",
+    "reproduce_vrp_exports",
+    "resolve_calibration_images_dir",
+    "stamp_vrp_bytes",
+    "stamp_vrp_file",
+    "verify_vrp_pair",
+]
 
 
 def resolve_calibration_images_dir(path):
@@ -168,73 +191,15 @@ class VrpCalibrationReader(CalibrationDataReader):
             return {"images": letterbox_array(im, self.size)}
 
 
-def _header_snapshot(model):
-    return (
-        int(model.ir_version),
-        [(o.domain, int(o.version)) for o in model.opset_import],
-        model.producer_name,
-        model.producer_version,
-        model.domain,
-        int(model.model_version),
-        model.doc_string,
-    )
-
-
-def _non_description_props(model):
-    return [(p.key, p.value) for p in model.metadata_props if p.key != "description"]
-
-
-def _static_tensor_shape(value_info):
-    tensor_type = value_info.type.tensor_type
-    if not tensor_type.HasField("shape"):
-        return None
-    dims = []
-    for dim in tensor_type.shape.dim:
-        if not dim.HasField("dim_value") or dim.dim_value <= 0:
-            return None
-        dims.append(int(dim.dim_value))
-    return tuple(dims)
-
-
 def _validate_vrp_contract(model, size, precision, *, validate_output_shape=True):
-    if size not in VRP_SIZES or precision not in PRECISIONS:
-        raise ValueError(f"Unknown VRP export ({size}, {precision})")
-    graph = model.graph
-    if len(graph.input) != 1 or len(graph.output) != 1:
-        raise ValueError(
-            f"Expected 1 input and 1 output, got "
-            f"{len(graph.input)} and {len(graph.output)}"
-        )
-    if graph.input[0].name != "images" or graph.output[0].name != "output0":
-        raise ValueError(
-            f"Expected input 'images' and output 'output0', got "
-            f"{graph.input[0].name!r} and {graph.output[0].name!r}"
-        )
-    in_shape = _static_tensor_shape(graph.input[0])
-    expected_in = (1, 3, size, size)
-    if in_shape != expected_in:
-        raise ValueError(f"Expected input shape {expected_in}, got {in_shape}")
-    if validate_output_shape:
-        out_shape = _static_tensor_shape(graph.output[0])
-        expected_out = (1, 5, sum((size // stride) ** 2 for stride in (8, 16, 32)))
-        if out_shape != expected_out:
-            raise ValueError(f"Expected output shape {expected_out}, got {out_shape}")
-
-    has_qdq = any(
-        node.op_type in ("QuantizeLinear", "DequantizeLinear") for node in graph.node
+    validate_onnx_contract(
+        model,
+        size,
+        precision,
+        allowed_sizes=VRP_SIZES,
+        validate_output_shape=validate_output_shape,
+        label="VRP export",
     )
-    if precision == "int8" and not has_qdq:
-        raise ValueError("Expected QDQ nodes for precision='int8', found none")
-    if precision == "fp32" and has_qdq:
-        raise ValueError("Found QDQ nodes in model marked precision='fp32'")
-
-
-def _check_metadata_paths(model):
-    for prop in model.metadata_props:
-        if LOCAL_PATH_RE.search(prop.value):
-            raise ValueError(
-                f"Local filesystem path detected in ONNX metadata_props[{prop.key!r}]"
-            )
 
 
 def stamp_vrp_bytes(
@@ -247,72 +212,16 @@ def stamp_vrp_bytes(
 ):
     """Return (stamped_bytes, record) without mutating graph weights or topology."""
     target_desc = VRP_DESCRIPTION if description is None else description
-    if not target_desc or LOCAL_PATH_RE.search(target_desc):
-        raise ValueError(
-            "Stamped description must be non-empty and free of local paths"
-        )
-
-    pre_sha256 = _sha256_bytes(raw)
-    model = onnx.load_from_string(raw)
-    onnx.checker.check_model(model, full_check=True)
-    _validate_vrp_contract(
-        model, size, precision, validate_output_shape=validate_output_shape
+    return stamp_onnx_bytes(
+        raw,
+        size,
+        precision,
+        description=target_desc,
+        allowed_sizes=VRP_SIZES,
+        model_name=f"vrp-{size}-{precision}",
+        validate_output_shape=validate_output_shape,
+        label="VRP export",
     )
-
-    before_graph = model.graph.SerializeToString()
-    before_graph_sha256 = _sha256_bytes(before_graph)
-    before_header = _header_snapshot(model)
-    before_other_props = _non_description_props(model)
-
-    previous_desc = None
-    updated = False
-    for prop in model.metadata_props:
-        if prop.key == "description":
-            if previous_desc is None:
-                previous_desc = prop.value
-            prop.value = target_desc
-            updated = True
-    if not updated:
-        entry = model.metadata_props.add()
-        entry.key = "description"
-        entry.value = target_desc
-
-    _check_metadata_paths(model)
-    if model.graph.SerializeToString() != before_graph:
-        raise RuntimeError("Refusing output: ONNX graph bytes changed during stamping")
-    if _header_snapshot(model) != before_header:
-        raise RuntimeError("Refusing output: ONNX model header changed during stamping")
-    if _non_description_props(model) != before_other_props:
-        raise RuntimeError(
-            "Refusing output: non-description metadata_props changed during stamping"
-        )
-
-    stamped = model.SerializeToString()
-    reloaded = onnx.load_from_string(stamped)
-    onnx.checker.check_model(reloaded, full_check=True)
-    if reloaded.graph.SerializeToString() != before_graph:
-        raise RuntimeError("Refusing output: round-trip graph bytes diverged")
-
-    post_sha256 = _sha256_bytes(stamped)
-    record = {
-        "model": f"vrp-{size}-{precision}",
-        "size": size,
-        "precision": precision,
-        "pre_sha256": pre_sha256,
-        "pre_bytes": len(raw),
-        "post_sha256": post_sha256,
-        "post_bytes": len(stamped),
-        "graph_sha256": before_graph_sha256,
-        "graph_unchanged": True,
-        "description_changed": previous_desc != target_desc,
-        "previous_description_sha256": (
-            _sha256_bytes(previous_desc.encode("utf-8"))
-            if previous_desc is not None
-            else None
-        ),
-        "stamped_description": target_desc,
-    }
-    return stamped, record
 
 
 def stamp_vrp_file(
@@ -326,28 +235,19 @@ def stamp_vrp_file(
     validate_output_shape=True,
 ):
     """Stamp description metadata on a single VRP ONNX file and write atomically."""
-    src = Path(src)
-    dst = Path(dst)
-    if not allow_overwrite and dst.exists() and dst.resolve() == src.resolve():
-        raise ValueError(
-            "Refusing to overwrite input file in place without --allow-overwrite"
-        )
-    if not allow_overwrite and dst.exists():
-        raise FileExistsError(
-            f"Refusing to overwrite existing output {dst} without --allow-overwrite"
-        )
-    raw = src.read_bytes()
-    stamped, record = stamp_vrp_bytes(
-        raw,
+    target_desc = VRP_DESCRIPTION if description is None else description
+    return stamp_onnx_file(
+        src,
+        dst,
         size,
         precision,
-        description=description,
+        description=target_desc,
+        allowed_sizes=VRP_SIZES,
+        model_name=f"vrp-{size}-{precision}",
+        allow_overwrite=allow_overwrite,
         validate_output_shape=validate_output_shape,
+        label="VRP export",
     )
-    _atomic_write_bytes(dst, stamped)
-    record["input_name"] = src.name
-    record["output_name"] = dst.name
-    return record
 
 
 def quantize_vrp_model(
@@ -423,52 +323,25 @@ def quantize_vrp_model(
             validate_output_shape=validate_output_shape,
         )
     else:
-        int8_model = onnx.load_from_string(raw_int8_bytes)
-        _validate_vrp_contract(
-            int8_model, size, "int8", validate_output_shape=validate_output_shape
-        )
-        graph_sha = _sha256_bytes(int8_model.graph.SerializeToString())
-        raw_sha = _sha256_bytes(raw_int8_bytes)
         final_bytes = raw_int8_bytes
-        record = {
-            "model": f"vrp-{size}-int8",
-            "size": size,
-            "precision": "int8",
-            "pre_sha256": raw_sha,
-            "pre_bytes": len(raw_int8_bytes),
-            "post_sha256": raw_sha,
-            "post_bytes": len(raw_int8_bytes),
-            "graph_sha256": graph_sha,
-            "graph_unchanged": True,
-            "description_changed": False,
-            "previous_description_sha256": None,
-            "stamped_description": None,
-        }
+        record = inspect_onnx_bytes(
+            raw_int8_bytes,
+            size,
+            "int8",
+            allowed_sizes=VRP_SIZES,
+            model_name=f"vrp-{size}-int8",
+            validate_output_shape=validate_output_shape,
+            label="VRP export",
+        )
 
-    _atomic_write_bytes(output_int8_path, final_bytes)
+    atomic_write_bytes(output_int8_path, final_bytes)
     record["fp32_input_name"] = fp32_path.name
-    record["fp32_input_sha256"] = _sha256_bytes(fp32_raw)
+    record["fp32_input_sha256"] = sha256_bytes(fp32_raw)
     record["output_name"] = output_int8_path.name
     record["calibration_seed"] = seed
     record["calibration_samples"] = sample_count
     record["excluded_nodes"] = [DFL_NODE_NAME]
     return record
-
-
-def format_sha256sums(entries):
-    """Format sorted `sha256sum`-compatible lines from {rel_path: sha256}."""
-    lines = [f"{digest}  {rel_path}" for rel_path, digest in sorted(entries.items())]
-    return "\n".join(lines) + "\n"
-
-
-def _load_manifest(path):
-    checks = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        digest, rel = line.split(None, 1)
-        checks[rel.strip()] = digest.strip()
-    return checks
 
 
 def _load_vrp_packaging(path):
@@ -487,58 +360,35 @@ def verify_vrp_pair(
     expected_source_sha256=None,
 ):
     """Verify in-memory that stamping original_path reproduces packaged_path exactly."""
-    original_path = Path(original_path)
-    packaged_path = Path(packaged_path)
-    orig_raw = original_path.read_bytes()
-    pkg_raw = packaged_path.read_bytes()
-    pkg_sha = _sha256_bytes(pkg_raw)
-
-    stamped, record = stamp_vrp_bytes(
-        orig_raw, size, precision, description=description
+    target_desc = VRP_DESCRIPTION if description is None else description
+    result = verify_onnx_pair(
+        original_path,
+        packaged_path,
+        size,
+        precision,
+        description=target_desc,
+        allowed_sizes=VRP_SIZES,
+        model_name=f"vrp-{size}-{precision}",
+        expected_sha256=expected_sha256,
+        label="VRP export",
     )
-    pkg_model = onnx.load_from_string(pkg_raw)
-    pkg_graph_sha = _sha256_bytes(pkg_model.graph.SerializeToString())
-
-    bytes_match = stamped == pkg_raw
-    sha_match = record["post_sha256"] == pkg_sha
-    graph_match = record["graph_sha256"] == pkg_graph_sha
-    manifest_match = expected_sha256 is None or pkg_sha == expected_sha256
+    ok = result.pop("ok")
     expected_graph_match = (
         None
         if expected_graph_sha256 is None
-        else record["graph_sha256"] == expected_graph_sha256
+        else result["graph_sha256"] == expected_graph_sha256
     )
     source_match = (
         None
         if expected_source_sha256 is None
-        else record["pre_sha256"] == expected_source_sha256
+        else result["pre_sha256"] == expected_source_sha256
     )
-
-    return {
-        "model": f"vrp-{size}-{precision}",
-        "original_name": original_path.name,
-        "packaged_name": packaged_path.name,
-        "pre_sha256": record["pre_sha256"],
-        "pre_bytes": record["pre_bytes"],
-        "packaged_sha256": pkg_sha,
-        "packaged_bytes": len(pkg_raw),
-        "re_stamped_sha256": record["post_sha256"],
-        "graph_sha256": record["graph_sha256"],
-        "graph_identical": graph_match,
-        "exact_byte_match": bytes_match,
-        "post_sha256_match": sha_match,
-        "manifest_sha256_match": manifest_match,
-        "vrp_packaging_graph_sha256_match": expected_graph_match,
-        "vrp_packaging_source_sha256_match": source_match,
-        "ok": (
-            bytes_match
-            and sha_match
-            and graph_match
-            and manifest_match
-            and (expected_graph_match is not False)
-            and (source_match is not False)
-        ),
-    }
+    result["vrp_packaging_graph_sha256_match"] = expected_graph_match
+    result["vrp_packaging_source_sha256_match"] = source_match
+    result["ok"] = (
+        ok and (expected_graph_match is not False) and (source_match is not False)
+    )
+    return result
 
 
 def _check_reproduced_output(
@@ -554,9 +404,8 @@ def _check_reproduced_output(
     key = f"vrp-{size}-{precision}"
     rel = f"models/{key}.onnx"
     produced_raw = Path(output_path).read_bytes()
-    produced_sha = _sha256_bytes(produced_raw)
-    produced_model = onnx.load_from_string(produced_raw)
-    produced_graph_sha = _sha256_bytes(produced_model.graph.SerializeToString())
+    produced_sha = sha256_bytes(produced_raw)
+    produced_graph_sha = onnx_graph_sha256(produced_raw)
 
     result = {
         "model": key,
@@ -577,9 +426,8 @@ def _check_reproduced_output(
     if verify_models_dir is not None:
         ref_path = Path(verify_models_dir) / f"{key}.onnx"
         ref_raw = ref_path.read_bytes()
-        ref_model = onnx.load_from_string(ref_raw)
-        ref_graph_sha = _sha256_bytes(ref_model.graph.SerializeToString())
-        result["reference_sha256"] = _sha256_bytes(ref_raw)
+        ref_graph_sha = onnx_graph_sha256(ref_raw)
+        result["reference_sha256"] = sha256_bytes(ref_raw)
         result["exact_byte_match"] = produced_raw == ref_raw
         result["graph_identical"] = produced_graph_sha == ref_graph_sha
         checks.extend([result["exact_byte_match"], result["graph_identical"]])
@@ -637,7 +485,7 @@ def reproduce_vrp_exports(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     manifest = (
-        _load_manifest(verify_sha256sums_path)
+        load_manifest(verify_sha256sums_path)
         if verify_sha256sums_path is not None
         else None
     )
@@ -680,29 +528,18 @@ def reproduce_vrp_exports(
                     "without --allow-overwrite"
                 )
             raw = fp32_src.read_bytes()
-            model = onnx.load_from_string(raw)
-            onnx.checker.check_model(model, full_check=True)
-            _validate_vrp_contract(
-                model, size, "fp32", validate_output_shape=validate_output_shape
+            fp32_rec = inspect_onnx_bytes(
+                raw,
+                size,
+                "fp32",
+                allowed_sizes=VRP_SIZES,
+                model_name=f"vrp-{size}-fp32",
+                validate_output_shape=validate_output_shape,
+                label="VRP export",
             )
-            _atomic_write_bytes(fp32_out, raw)
-            raw_sha = _sha256_bytes(raw)
-            fp32_rec = {
-                "model": f"vrp-{size}-fp32",
-                "size": size,
-                "precision": "fp32",
-                "pre_sha256": raw_sha,
-                "pre_bytes": len(raw),
-                "post_sha256": raw_sha,
-                "post_bytes": len(raw),
-                "graph_sha256": _sha256_bytes(model.graph.SerializeToString()),
-                "graph_unchanged": True,
-                "description_changed": False,
-                "previous_description_sha256": None,
-                "stamped_description": None,
-                "input_name": fp32_src.name,
-                "output_name": fp32_out.name,
-            }
+            atomic_write_bytes(fp32_out, raw)
+            fp32_rec["input_name"] = fp32_src.name
+            fp32_rec["output_name"] = fp32_out.name
 
         int8_rec = quantize_vrp_model(
             fp32_src,
@@ -740,17 +577,14 @@ def reproduce_vrp_exports(
                 all_ok = all_ok and ver["ok"]
 
     if sha256sums_path is not None:
-        if len(sums) != len(VRP_EXPORTS):
-            raise ValueError(
-                f"Writing VRP SHA256SUMS requires all {len(VRP_EXPORTS)} exports, "
-                f"got {sorted(exports)}"
-            )
-        if not allow_overwrite and Path(sha256sums_path).exists():
-            raise FileExistsError(
-                f"Refusing to overwrite existing {sha256sums_path} "
-                "without --allow-overwrite"
-            )
-        _atomic_write_bytes(sha256sums_path, format_sha256sums(sums).encode("utf-8"))
+        write_sha256sums(
+            sha256sums_path,
+            sums,
+            expected_count=len(VRP_EXPORTS),
+            allow_overwrite=allow_overwrite,
+            label="VRP SHA256SUMS",
+            found_keys=exports,
+        )
 
     payload = {
         "protocol": (
@@ -855,13 +689,6 @@ def _resolve_raw_vrp_sources(raw_dirs=(), explicit=None):
     return sources
 
 
-def _write_or_print(payload, log_path):
-    rendered = json.dumps(payload, indent=2, allow_nan=False) + "\n"
-    if log_path is not None:
-        _atomic_write_bytes(log_path, rendered.encode("utf-8"))
-    sys.stdout.write(rendered)
-
-
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -947,7 +774,7 @@ def build_parser():
         "--verify-vrp-packaging",
         type=Path,
         default=None,
-        help="Optional benchmarks/vrp-packaging.json to verify sha256, graph_sha256, and source_sha256.",
+        help="Optional benchmarks/results/vrp-packaging.json to verify sha256, graph_sha256, and source_sha256.",
     )
     p_quant.add_argument("--allow-overwrite", action="store_true")
     p_quant.add_argument("--log", type=Path, default=None)
@@ -996,7 +823,7 @@ def main(argv=None):
             description=args.description,
             allow_overwrite=args.allow_overwrite,
         )
-        _write_or_print(record, args.log)
+        write_or_print_json(record, args.log)
         return 0
 
     if args.command == "quantize":
@@ -1028,7 +855,7 @@ def main(argv=None):
                 verify_vrp_packaging_path=args.verify_vrp_packaging,
                 allow_overwrite=args.allow_overwrite,
             )
-        _write_or_print(payload, args.log)
+        write_or_print_json(payload, args.log)
         if "verification" in payload and not payload["verification"]["all_ok"]:
             return 1
         return 0
@@ -1039,7 +866,7 @@ def main(argv=None):
         sources = _resolve_raw_vrp_sources(raw_dirs=args.raw_dir)
         if not sources:
             raise ValueError("No raw pre-packaging VRP ONNX files found")
-        manifest = _load_manifest(args.sha256sums) if args.sha256sums.is_file() else {}
+        manifest = load_manifest(args.sha256sums) if args.sha256sums.is_file() else {}
         vrp_packaging = (
             _load_vrp_packaging(args.vrp_packaging)
             if args.vrp_packaging is not None
@@ -1066,7 +893,7 @@ def main(argv=None):
             results[key] = res
             all_ok = all_ok and res["ok"]
         payload = {"all_ok": all_ok, "models": results}
-        _write_or_print(payload, args.log)
+        write_or_print_json(payload, args.log)
         return 0 if all_ok else 1
 
     return 2

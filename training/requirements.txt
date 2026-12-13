@@ -9,7 +9,7 @@
 # Provenance of pinned versions (no unrecorded historical versions invented):
 # - numpy==2.5.5, onnxruntime==1.31.1, Pillow==13.0.0: root requirements.txt
 # - onnx==1.23.2: documented in README.md and CONTRIBUTING.md
-# - ultralytics==8.4.165: verified in models/*.onnx metadata and benchmarks/results.json
+# - ultralytics==8.4.165: verified in models/*.onnx metadata and benchmarks/historical/results.json
 # - torch==2.14.1: verified in models/plate-{256,320}-fp32.onnx producer_version
 # - PyYAML: imported by training/train.py; exact historical version was not recorded
 #

@@ -135,7 +135,7 @@ def extract_shipped_provenance(root=ROOT):
     train_req_path = root / "training" / "requirements.txt"
     train_req = parse_requirements(train_req_path) if train_req_path.is_file() else None
 
-    results_path = root / "benchmarks" / "results.json"
+    results_path = root / "benchmarks" / "historical" / "results.json"
     results = (
         json.loads(results_path.read_text(encoding="utf-8"))
         if results_path.is_file()
@@ -187,7 +187,9 @@ def extract_shipped_provenance(root=ROOT):
         }
     )
 
-    packaging = json.loads((root / "benchmarks" / "packaging.json").read_text())
+    packaging = json.loads(
+        (root / "benchmarks" / "results" / "packaging.json").read_text(encoding="utf-8")
+    )
     recorded_original_sha256 = {}
     for size_key, entry in results.get("models", {}).items():
         if "original_sha256" in entry:
