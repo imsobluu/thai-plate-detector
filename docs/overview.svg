@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 694" role="img" aria-labelledby="title desc">
+<title id="title">All 12 shipped exports on public VRP test accuracy and model size</title>
+<desc id="desc">Comparable public Vehicle Registration Plates test accuracy (882 images, 902 plates) and ONNX file size across all 12 shipped exports. The eight VRP exports are evaluated in-domain; the four CMU exports are evaluated out-of-domain (zero-shot) on VRP test.</desc>
+<rect width="980" height="694" rx="14" fill="#101e32"/>
+<g font-family="system-ui, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, sans-serif" fill="#f2f6fc" style="font-variant-numeric:tabular-nums">
+<text x="24" y="36" font-size="20" font-weight="700">All 12 shipped ONNX exports on public VRP test</text>
+<text x="24" y="60" font-size="13" fill="#b8cae0">Shared public protocol: 882 VRP test images · 902 plates (151 small) · COCO AP (&gt;0, max 100) · F1 (&gt;0.05, top 3, IoU ≥ 0.50)</text>
+<line x1="24" y1="78" x2="956" y2="78" stroke="#253852" stroke-width="1"/>
+<text x="24" y="100" font-size="12" font-weight="700" fill="#cbd8e8">Export</text>
+<text x="182" y="100" font-size="12" font-weight="700" fill="#cbd8e8">Size (MiB)</text>
+<text x="332" y="100" font-size="12" font-weight="700" fill="#2dd4a8">VRP AP50–95</text>
+<text x="496" y="100" font-size="12" font-weight="700" fill="#56b4e9">VRP AP50</text>
+<text x="660" y="100" font-size="12" font-weight="700" fill="#f5a623">Small AP50–95</text>
+<text x="824" y="100" font-size="12" font-weight="700" fill="#c79bff">F1 (&gt;0.05)</text>
+<line x1="24" y1="110" x2="956" y2="110" stroke="#253852" stroke-width="1"/>
+<rect x="24" y="120.0" width="932" height="30" rx="6" fill="#16273f"/>
+<text x="34" y="139.5" font-size="12.5" font-weight="700" fill="#f2f6fc">VRP family (8 exports)</text>
+<rect x="198.0" y="126.0" width="173.2" height="18" rx="9" fill="#123d35"/>
+<text x="284.6" y="138.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5eead4">IN-DOMAIN ON VRP TEST</text>
+<text x="385.2" y="139.0" font-size="11.5" fill="#b8cae0">Trained on VRP v1 (6,176 images) · evaluated on VRP test split</text>
+<text x="32" y="176.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 256</text>
+<rect x="112" y="163.5" width="44" height="17" rx="8.5" fill="#133a4f"/>
+<text x="134" y="175.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">INT8</text>
+<rect x="182.0" y="167.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="167.0" width="21.55" height="10" rx="4.00" fill="#7dd3fc"/>
+<text x="272.0" y="176.0" font-size="12" fill="#e6effa">3.15</text>
+<rect x="332.0" y="167.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="167.0" width="65.23" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="176.0" font-size="12" fill="#e6effa">67.9%</text>
+<rect x="496.0" y="167.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="167.0" width="92.50" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="176.0" font-size="12" fill="#e6effa">96.4%</text>
+<rect x="660.0" y="167.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="167.0" width="45.92" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="176.0" font-size="12" fill="#e6effa">47.8%</text>
+<rect x="824.0" y="167.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="167.0" width="78.61" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="176.0" font-size="12" fill="#e6effa">93.6%</text>
+<text x="32" y="209.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 256</text>
+<rect x="112" y="196.5" width="44" height="17" rx="8.5" fill="#2a3548"/>
+<text x="134" y="208.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">FP32</text>
+<rect x="182.0" y="200.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="200.0" width="78.84" height="10" rx="4.00" fill="#94a3b8"/>
+<text x="272.0" y="209.0" font-size="12" fill="#e6effa">11.54</text>
+<rect x="332.0" y="200.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="200.0" width="65.61" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="209.0" font-size="12" fill="#e6effa">68.3%</text>
+<rect x="496.0" y="200.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="200.0" width="92.53" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="209.0" font-size="12" fill="#e6effa">96.4%</text>
+<rect x="660.0" y="200.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="200.0" width="46.31" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="209.0" font-size="12" fill="#e6effa">48.2%</text>
+<rect x="824.0" y="200.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="200.0" width="78.73" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="209.0" font-size="12" fill="#e6effa">93.7%</text>
+<rect x="24" y="223.0" width="932" height="32" rx="5" fill="#13233a"/>
+<text x="32" y="242.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 320</text>
+<rect x="112" y="229.5" width="44" height="17" rx="8.5" fill="#133a4f"/>
+<text x="134" y="241.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">INT8</text>
+<rect x="182.0" y="233.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="233.0" width="21.65" height="10" rx="4.00" fill="#7dd3fc"/>
+<text x="272.0" y="242.0" font-size="12" fill="#e6effa">3.17</text>
+<rect x="332.0" y="233.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="233.0" width="66.11" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="242.0" font-size="12" fill="#e6effa">68.9%</text>
+<rect x="496.0" y="233.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="233.0" width="93.15" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="242.0" font-size="12" fill="#e6effa">97.0%</text>
+<rect x="660.0" y="233.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="233.0" width="47.20" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="242.0" font-size="12" fill="#e6effa">49.2%</text>
+<rect x="824.0" y="233.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="233.0" width="79.76" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="242.0" font-size="12" fill="#e6effa">94.9%</text>
+<rect x="24" y="256.0" width="932" height="32" rx="5" fill="#13233a"/>
+<text x="32" y="275.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 320</text>
+<rect x="112" y="262.5" width="44" height="17" rx="8.5" fill="#2a3548"/>
+<text x="134" y="274.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">FP32</text>
+<rect x="182.0" y="266.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="266.0" width="78.94" height="10" rx="4.00" fill="#94a3b8"/>
+<text x="272.0" y="275.0" font-size="12" fill="#e6effa">11.55</text>
+<rect x="332.0" y="266.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="266.0" width="66.26" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="275.0" font-size="12" fill="#e6effa">69.0%</text>
+<rect x="496.0" y="266.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="266.0" width="93.51" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="275.0" font-size="12" fill="#e6effa">97.4%</text>
+<rect x="660.0" y="266.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="266.0" width="47.43" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="275.0" font-size="12" fill="#e6effa">49.4%</text>
+<rect x="824.0" y="266.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="266.0" width="79.85" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="275.0" font-size="12" fill="#e6effa">95.1%</text>
+<text x="32" y="308.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 480</text>
+<rect x="112" y="295.5" width="44" height="17" rx="8.5" fill="#133a4f"/>
+<text x="134" y="307.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">INT8</text>
+<rect x="182.0" y="299.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="299.0" width="21.99" height="10" rx="4.00" fill="#7dd3fc"/>
+<text x="272.0" y="308.0" font-size="12" fill="#e6effa">3.22</text>
+<rect x="332.0" y="299.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="299.0" width="67.47" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="308.0" font-size="12" fill="#e6effa">70.3%</text>
+<rect x="496.0" y="299.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="299.0" width="93.98" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="308.0" font-size="12" fill="#e6effa">97.9%</text>
+<rect x="660.0" y="299.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="299.0" width="51.36" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="308.0" font-size="12" fill="#e6effa">53.5%</text>
+<rect x="824.0" y="299.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="299.0" width="81.82" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="308.0" font-size="12" fill="#e6effa">97.4%</text>
+<text x="32" y="341.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 480</text>
+<rect x="112" y="328.5" width="44" height="17" rx="8.5" fill="#2a3548"/>
+<text x="134" y="340.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">FP32</text>
+<rect x="182.0" y="332.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="332.0" width="79.28" height="10" rx="4.00" fill="#94a3b8"/>
+<text x="272.0" y="341.0" font-size="12" fill="#e6effa">11.60</text>
+<rect x="332.0" y="332.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="332.0" width="67.72" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="341.0" font-size="12" fill="#e6effa">70.5%</text>
+<rect x="496.0" y="332.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="332.0" width="94.00" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="341.0" font-size="12" fill="#e6effa">97.9%</text>
+<rect x="660.0" y="332.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="332.0" width="52.26" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="341.0" font-size="12" fill="#e6effa">54.4%</text>
+<rect x="824.0" y="332.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="332.0" width="81.73" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="341.0" font-size="12" fill="#e6effa">97.3%</text>
+<rect x="24" y="355.0" width="932" height="32" rx="5" fill="#13233a"/>
+<text x="32" y="374.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 640</text>
+<rect x="112" y="361.5" width="44" height="17" rx="8.5" fill="#133a4f"/>
+<text x="134" y="373.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">INT8</text>
+<rect x="182.0" y="365.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="365.0" width="22.47" height="10" rx="4.00" fill="#7dd3fc"/>
+<text x="272.0" y="374.0" font-size="12" fill="#e6effa">3.29</text>
+<rect x="332.0" y="365.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="365.0" width="67.84" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="374.0" font-size="12" fill="#e6effa">70.7%</text>
+<rect x="496.0" y="365.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="365.0" width="94.76" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="374.0" font-size="12" fill="#e6effa">98.7%</text>
+<rect x="660.0" y="365.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="365.0" width="52.68" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="374.0" font-size="12" fill="#e6effa">54.9%</text>
+<rect x="824.0" y="365.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="365.0" width="80.81" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="374.0" font-size="12" fill="#e6effa">96.2%</text>
+<rect x="24" y="388.0" width="932" height="32" rx="5" fill="#13233a"/>
+<text x="32" y="407.0" font-size="13" font-weight="600" fill="#f2f6fc">VRP 640</text>
+<rect x="112" y="394.5" width="44" height="17" rx="8.5" fill="#2a3548"/>
+<text x="134" y="406.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">FP32</text>
+<rect x="182.0" y="398.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="398.0" width="79.76" height="10" rx="4.00" fill="#94a3b8"/>
+<text x="272.0" y="407.0" font-size="12" fill="#e6effa">11.67</text>
+<rect x="332.0" y="398.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="398.0" width="68.01" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="407.0" font-size="12" fill="#e6effa">70.8%</text>
+<rect x="496.0" y="398.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="398.0" width="94.74" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="407.0" font-size="12" fill="#e6effa">98.7%</text>
+<rect x="660.0" y="398.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="398.0" width="53.53" height="10" rx="4.00" fill="#f5a623"/>
+<text x="764.0" y="407.0" font-size="12" fill="#e6effa">55.8%</text>
+<rect x="824.0" y="398.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="398.0" width="80.68" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="407.0" font-size="12" fill="#e6effa">96.0%</text>
+<rect x="24" y="444.0" width="932" height="30" rx="6" fill="#16273f"/>
+<text x="34" y="463.5" font-size="12.5" font-weight="700" fill="#f2f6fc">CMU family (4 exports)</text>
+<rect x="198.0" y="450.0" width="202.0" height="18" rx="9" fill="#3f2c14"/>
+<text x="299.0" y="462.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fbbf24">OUT-OF-DOMAIN · ZERO-SHOT</text>
+<text x="414.0" y="463.0" font-size="11.5" fill="#b8cae0">Trained on CMU v1 (141 imgs, 0 small; CMU val AP50–95: 77.4–79.6%)</text>
+<text x="32" y="500.0" font-size="13" font-weight="600" fill="#f2f6fc">CMU 256</text>
+<rect x="112" y="487.5" width="44" height="17" rx="8.5" fill="#133a4f"/>
+<text x="134" y="499.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">INT8</text>
+<rect x="182.0" y="491.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="491.0" width="21.55" height="10" rx="4.00" fill="#7dd3fc"/>
+<text x="272.0" y="500.0" font-size="12" fill="#e6effa">3.15</text>
+<rect x="332.0" y="491.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="491.0" width="33.45" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="500.0" font-size="12" fill="#e6effa">34.8%</text>
+<rect x="496.0" y="491.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="491.0" width="63.95" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="500.0" font-size="12" fill="#e6effa">66.6%</text>
+<rect x="660.0" y="491.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="491.0" width="2.58" height="10" rx="1.29" fill="#f5a623"/>
+<text x="764.0" y="500.0" font-size="12" fill="#e6effa">2.7%</text>
+<rect x="824.0" y="491.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="491.0" width="56.36" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="500.0" font-size="12" fill="#e6effa">67.1%</text>
+<text x="32" y="533.0" font-size="13" font-weight="600" fill="#f2f6fc">CMU 256</text>
+<rect x="112" y="520.5" width="44" height="17" rx="8.5" fill="#2a3548"/>
+<text x="134" y="532.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">FP32</text>
+<rect x="182.0" y="524.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="524.0" width="78.84" height="10" rx="4.00" fill="#94a3b8"/>
+<text x="272.0" y="533.0" font-size="12" fill="#e6effa">11.54</text>
+<rect x="332.0" y="524.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="524.0" width="33.88" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="533.0" font-size="12" fill="#e6effa">35.3%</text>
+<rect x="496.0" y="524.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="524.0" width="64.46" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="533.0" font-size="12" fill="#e6effa">67.1%</text>
+<rect x="660.0" y="524.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="524.0" width="2.24" height="10" rx="1.12" fill="#f5a623"/>
+<text x="764.0" y="533.0" font-size="12" fill="#e6effa">2.3%</text>
+<rect x="824.0" y="524.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="524.0" width="56.43" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="533.0" font-size="12" fill="#e6effa">67.2%</text>
+<rect x="24" y="547.0" width="932" height="32" rx="5" fill="#13233a"/>
+<text x="32" y="566.0" font-size="13" font-weight="600" fill="#f2f6fc">CMU 320</text>
+<rect x="112" y="553.5" width="44" height="17" rx="8.5" fill="#133a4f"/>
+<text x="134" y="565.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">INT8</text>
+<rect x="182.0" y="557.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="557.0" width="21.65" height="10" rx="4.00" fill="#7dd3fc"/>
+<text x="272.0" y="566.0" font-size="12" fill="#e6effa">3.17</text>
+<rect x="332.0" y="557.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="557.0" width="32.07" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="566.0" font-size="12" fill="#e6effa">33.4%</text>
+<rect x="496.0" y="557.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="557.0" width="66.21" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="566.0" font-size="12" fill="#e6effa">69.0%</text>
+<rect x="660.0" y="557.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="557.0" width="2.26" height="10" rx="1.13" fill="#f5a623"/>
+<text x="764.0" y="566.0" font-size="12" fill="#e6effa">2.3%</text>
+<rect x="824.0" y="557.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="557.0" width="57.35" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="566.0" font-size="12" fill="#e6effa">68.3%</text>
+<rect x="24" y="580.0" width="932" height="32" rx="5" fill="#13233a"/>
+<text x="32" y="599.0" font-size="13" font-weight="600" fill="#f2f6fc">CMU 320</text>
+<rect x="112" y="586.5" width="44" height="17" rx="8.5" fill="#2a3548"/>
+<text x="134" y="598.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">FP32</text>
+<rect x="182.0" y="590.0" width="82.0" height="10" rx="4" fill="#23364f"/>
+<rect x="182.0" y="590.0" width="78.94" height="10" rx="4.00" fill="#94a3b8"/>
+<text x="272.0" y="599.0" font-size="12" fill="#e6effa">11.55</text>
+<rect x="332.0" y="590.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="332.0" y="590.0" width="31.47" height="10" rx="4.00" fill="#2dd4a8"/>
+<text x="436.0" y="599.0" font-size="12" fill="#e6effa">32.8%</text>
+<rect x="496.0" y="590.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="496.0" y="590.0" width="64.50" height="10" rx="4.00" fill="#56b4e9"/>
+<text x="600.0" y="599.0" font-size="12" fill="#e6effa">67.2%</text>
+<rect x="660.0" y="590.0" width="96.0" height="10" rx="4" fill="#23364f"/>
+<rect x="660.0" y="590.0" width="1.75" height="10" rx="0.87" fill="#f5a623"/>
+<text x="764.0" y="599.0" font-size="12" fill="#e6effa">1.8%</text>
+<rect x="824.0" y="590.0" width="84.0" height="10" rx="4" fill="#23364f"/>
+<rect x="824.0" y="590.0" width="55.51" height="10" rx="4.00" fill="#c79bff"/>
+<text x="916.0" y="599.0" font-size="12" fill="#e6effa">66.1%</text>
+<line x1="24" y1="628" x2="956" y2="628" stroke="#253852" stroke-width="1"/>
+<text x="24" y="650" font-size="11.5" fill="#cbd8e8">Sources: benchmarks/vrp-test.json (8 VRP exports) · benchmarks/external.json (4 CMU exports) · models/*.onnx file sizes (INT8 ~3.2 MiB vs FP32 ~11.6 MiB).</text>
+<text x="24" y="672" font-size="11" fill="#9fb5cf">All bars start at zero (Size 0–12 MiB; accuracy 0–100%). Small AP50–95 covers 151 plates under 32² px². Validate on target cameras before use.</text>
+</g></svg>
