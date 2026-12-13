@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="526" viewBox="0 0 930 526" role="img" aria-labelledby="title desc">
+<title id="title">CMU validation latency by detector</title>
+<desc id="desc">Mean and 95th percentile time in milliseconds per image on a logarithmic axis. Exact values are in the accompanying table.</desc>
+<rect width="930" height="526" fill="#fff"/>
+<g font-family="Arial,sans-serif" font-size="14" fill="#1b303e">
+<text x="20" y="31" font-weight="bold" font-size="19">CMU validation · CPU latency per image</text>
+<text x="20" y="56">52 images · 0.5 vCPU · 512 MiB · logarithmic scale (ms)</text>
+<text x="20" y="91" font-weight="bold">Detector</text>
+<text x="805" y="91" text-anchor="end" font-weight="bold">Mean</text>
+<text x="905" y="91" text-anchor="end" font-weight="bold">p95</text>
+<path d="M172.0 102V478" stroke="#dce4ea"/>
+<text x="172.0" y="91" text-anchor="middle">10</text>
+<path d="M255.0 102V478" stroke="#dce4ea"/>
+<text x="255.0" y="91" text-anchor="middle">30</text>
+<path d="M346.0 102V478" stroke="#dce4ea"/>
+<text x="346.0" y="91" text-anchor="middle">100</text>
+<path d="M429.0 102V478" stroke="#dce4ea"/>
+<text x="429.0" y="91" text-anchor="middle">300</text>
+<path d="M520.0 102V478" stroke="#dce4ea"/>
+<text x="520.0" y="91" text-anchor="middle">1,000</text>
+<path d="M603.0 102V478" stroke="#dce4ea"/>
+<text x="603.0" y="91" text-anchor="middle">3,000</text>
+<path d="M694.0 102V478" stroke="#dce4ea"/>
+<text x="694.0" y="91" text-anchor="middle">10,000</text>
+<text x="20" y="124">VRP 256 INT8</text>
+<path d="M258.1 119H313.4" stroke="#8099af" stroke-width="2"/>
+<circle cx="258.1" cy="119" r="5" fill="#006885"/>
+<rect x="309.4" y="115" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="124" text-anchor="end">31.2</text>
+<text x="905" y="124" text-anchor="end">65.0</text>
+<text x="20" y="153">VRP 320 INT8</text>
+<path d="M271.3 148H323.8" stroke="#8099af" stroke-width="2"/>
+<circle cx="271.3" cy="148" r="5" fill="#006885"/>
+<rect x="319.8" y="144" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="153" text-anchor="end">37.2</text>
+<text x="905" y="153" text-anchor="end">74.5</text>
+<text x="20" y="182">CMU 320 INT8</text>
+<path d="M282.0 177H332.3" stroke="#8099af" stroke-width="2"/>
+<circle cx="282.0" cy="177" r="5" fill="#006885"/>
+<rect x="328.3" y="173" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="182" text-anchor="end">42.8</text>
+<text x="905" y="182" text-anchor="end">83.4</text>
+<text x="20" y="211">CMU 256 INT8</text>
+<path d="M282.2 206H343.3" stroke="#8099af" stroke-width="2"/>
+<circle cx="282.2" cy="206" r="5" fill="#006885"/>
+<rect x="339.3" y="202" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="211" text-anchor="end">43.0</text>
+<text x="905" y="211" text-anchor="end">96.5</text>
+<text x="20" y="240">CMU 256 FP32</text>
+<path d="M298.1 235H336.2" stroke="#8099af" stroke-width="2"/>
+<circle cx="298.1" cy="235" r="5" fill="#006885"/>
+<rect x="332.2" y="231" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="240" text-anchor="end">53.1</text>
+<text x="905" y="240" text-anchor="end">87.8</text>
+<text x="20" y="269">VRP 256 FP32</text>
+<path d="M307.1 264H340.8" stroke="#8099af" stroke-width="2"/>
+<circle cx="307.1" cy="264" r="5" fill="#006885"/>
+<rect x="336.8" y="260" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="269" text-anchor="end">59.8</text>
+<text x="905" y="269" text-anchor="end">93.3</text>
+<text x="20" y="298">VRP 320 FP32</text>
+<path d="M323.2 293H347.3" stroke="#8099af" stroke-width="2"/>
+<circle cx="323.2" cy="293" r="5" fill="#006885"/>
+<rect x="343.3" y="289" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="298" text-anchor="end">73.9</text>
+<text x="905" y="298" text-anchor="end">101.7</text>
+<text x="20" y="327">VRP 480 INT8</text>
+<path d="M327.0 322H345.3" stroke="#8099af" stroke-width="2"/>
+<circle cx="327.0" cy="322" r="5" fill="#006885"/>
+<rect x="341.3" y="318" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="327" text-anchor="end">77.8</text>
+<text x="905" y="327" text-anchor="end">99.1</text>
+<text x="20" y="356">CMU 320 FP32</text>
+<path d="M331.5 351H346.7" stroke="#8099af" stroke-width="2"/>
+<circle cx="331.5" cy="351" r="5" fill="#006885"/>
+<rect x="342.7" y="347" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="356" text-anchor="end">82.5</text>
+<text x="905" y="356" text-anchor="end">100.9</text>
+<text x="20" y="385">VRP 640 INT8</text>
+<path d="M364.6 380H391.7" stroke="#8099af" stroke-width="2"/>
+<circle cx="364.6" cy="380" r="5" fill="#006885"/>
+<rect x="387.7" y="376" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="385" text-anchor="end">127.9</text>
+<text x="905" y="385" text-anchor="end">183.2</text>
+<text x="20" y="414">VRP 480 FP32</text>
+<path d="M388.4 409H407.3" stroke="#8099af" stroke-width="2"/>
+<circle cx="388.4" cy="409" r="5" fill="#006885"/>
+<rect x="403.3" y="405" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="414" text-anchor="end">175.2</text>
+<text x="905" y="414" text-anchor="end">225.2</text>
+<text x="20" y="443">VRP 640 FP32</text>
+<path d="M418.2 438H430.7" stroke="#8099af" stroke-width="2"/>
+<circle cx="418.2" cy="438" r="5" fill="#006885"/>
+<rect x="426.7" y="434" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="443" text-anchor="end">259.9</text>
+<text x="905" y="443" text-anchor="end">306.6</text>
+<text x="20" y="472">RT-DETRv2 FP32</text>
+<path d="M627.7 467H651.3" stroke="#8099af" stroke-width="2"/>
+<circle cx="627.7" cy="467" r="5" fill="#006885"/>
+<rect x="647.3" y="463" width="8" height="8" fill="#ac4f17"/>
+<text x="805" y="472" text-anchor="end">4,157.2</text>
+<text x="905" y="472" text-anchor="end">5,686.1</text>
+<circle cx="177" cy="503" r="5" fill="#006885"/><text x="190" y="508">Mean</text><rect x="264" y="499" width="8" height="8" fill="#ac4f17"/><text x="281" y="508">95th percentile</text></g></svg>
