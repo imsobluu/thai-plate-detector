@@ -31,6 +31,52 @@ Shared latency and peak RSS come exclusively from the single-pass 52-image CMU v
 - **Static graph complexity:** All 12 exports share `3,005,827` fused learned parameters (`3,000,432` Conv weights and `5,395` Conv biases across `63` learned `Conv` nodes; excludes the `16`-element FP32 DFL projection `/model.22/dfl/conv/Conv`, QDQ scales/zero-points, and graph constants). Conv-only batch-1 compute (`1 MAC = 2 FLOPs`, decimal `1e9`): `0.647 GMAC / 1.293 GFLOPs` (`256`), `1.010 GMAC / 2.021 GFLOPs` (`320`), `2.273 GMAC / 4.547 GFLOPs` (`480`), and `4.041 GMAC / 8.083 GFLOPs` (`640`). Verified reports: [`../benchmarks/results/complexity.json`](../benchmarks/results/complexity.json) (CMU) and [`../benchmarks/results/vrp-complexity.json`](../benchmarks/results/vrp-complexity.json) (VRP).
 - **Split provenance:** CMU validation (`52` images) is in-domain for the CMU family (used for checkpoint selection and threshold analysis) and a transfer evaluation for the VRP family and RT-DETRv2. VRP test (`882` images, `902` plates) is an in-domain held-out test split for the VRP family (excluded from training and calibration) and a zero-shot external split for the CMU family.
 
+## RT-DETRv2 comparison on VRP test
+
+On 882 images with 902 labeled plates, RT-DETRv2 and VRP 640 INT8 each missed 17 plates at a score cutoff of 0.20. They missed different plates. VRP 480 INT8 recorded two fewer false positives than RT-DETRv2 and six more misses.
+
+<!-- BEGIN GENERATED: vrp-reference -->
+| Detector | AP50 | AP50–95 | F1 (>0.20) | Mean (ms) | p95 (ms) | Peak RSS (MiB) | Speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RT-DETRv2 FP32 | 98.56% | 71.10% | 97.95% | 4,832.5 | 8,155.9 | 447.8 | 1.0× |
+| `vrp-256-int8` | 96.35% | 67.95% | 96.21% | 40.3 | 90.6 | 96.7 | 120.1× |
+| `vrp-320-int8` | 97.04% | 68.86% | 97.16% | 36.0 | 74.5 | 99.6 | 134.3× |
+| `vrp-480-int8` | 97.90% | 70.28% | 97.72% | 94.2 | 169.5 | 118.8 | 51.3× |
+| `vrp-640-int8` | 98.71% | 70.66% | 97.68% | 177.1 | 328.5 | 147.8 | 27.3× |
+<!-- END GENERATED: vrp-reference -->
+
+Each worker had 0.5 vCPU and 512 MiB with no swap. Six RT-DETRv2 workers split the images. One worker per YOLOv8n model processed the full split. Speedup compares mean time per image, including JPEG decoding and postprocessing. Concurrent workers shared a host, so contention can affect the timing order. AP uses up to 100 ranked detections. F1 uses the top three at IoU ≥ 0.50.
+
+### Detection counts by confidence cutoff
+
+<!-- BEGIN GENERATED: vrp-reference-counts -->
+| Detector | Score above | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RT-DETRv2 FP32 | 0.05 | 888 | 52 | 14 | 94.47% | 98.45% | 96.42% |
+| RT-DETRv2 FP32 | 0.20 | 885 | 20 | 17 | 97.79% | 98.12% | 97.95% |
+| `vrp-256-int8` | 0.05 | 867 | 84 | 35 | 91.17% | 96.12% | 93.58% |
+| `vrp-256-int8` | 0.20 | 864 | 30 | 38 | 96.64% | 95.79% | 96.21% |
+| `vrp-320-int8` | 0.05 | 874 | 65 | 28 | 93.08% | 96.90% | 94.95% |
+| `vrp-320-int8` | 0.20 | 871 | 20 | 31 | 97.76% | 96.56% | 97.16% |
+| `vrp-480-int8` | 0.05 | 883 | 28 | 19 | 96.93% | 97.89% | 97.41% |
+| `vrp-480-int8` | 0.20 | 879 | 18 | 23 | 97.99% | 97.45% | 97.72% |
+| `vrp-640-int8` | 0.05 | 886 | 54 | 16 | 94.26% | 98.23% | 96.20% |
+| `vrp-640-int8` | 0.20 | 885 | 25 | 17 | 97.25% | 98.12% | 97.68% |
+<!-- END GENERATED: vrp-reference-counts -->
+
+Both cutoffs were fixed before scoring. The CLI default is 0.05. The comparison at 0.20 illustrates the effect of filtering lower-confidence detections. No image in this split is plate-free, so these counts cannot estimate the false-positive rate on empty scenes.
+
+The [aggregate report](../benchmarks/results/vrp-reference.json) includes AP by plate size, recall intervals and the archive and model digests. The [external RT-DETRv2 graph](REFERENCE.md#reference-artifact) uses direct bilinear RGB resizing to 640 × 640. Predictions are mapped to the original image dimensions with integer bounds and no NMS. YOLOv8n uses letterboxing and NMS at IoU 0.45.
+
+The Linux ARM64 workers ran ONNX Runtime 1.31.1 with one CPU thread, two warmups per worker and one measured pass. Timing excludes archive reads, initialization, scoring and OCR. Peak RSS is the largest process high-water mark observed for the model. These measurements are separate from the CMU validation run below.
+
+To reproduce the parallel run, use Docker with cgroup v2, the pinned VRP test ZIP, the external portable graph and a new output directory. The input files must be readable by container user 65532. Install the runtime dependencies and `pycocotools==2.0.11` for scoring. Omitting `VRP_WORKERS` uses one RT-DETRv2 worker.
+
+```sh
+docker build -f Dockerfile.comparison -t plate-comparison .
+VRP_WORKERS=6 sh evaluation/run_vrp_reference.sh /path/to/vrp.zip /path/to/model.ort /path/to/new-output > vrp-reference.json
+```
+
 ## Shared CMU validation timing with RT-DETRv2
 
 The [RT-DETRv2 reference benchmark](REFERENCE.md) ([`../benchmarks/results/reference.json`](../benchmarks/results/reference.json)) ran all 12 shipped YOLOv8n exports and one portable FP32 ORT conversion of `justjuu/rtdetr-v2-license-plate-detection` (`640 × 640`) in separate Linux aarch64 containers capped at `0.5 vCPU`, `512 MiB` RAM, no swap, and one ONNX Runtime CPU thread (two warmups, one serial pass over `52` CMU validation JPEGs from JPEG decode through top-3 postprocessing; excludes ZIP read, session startup, and COCO scoring).

@@ -24,6 +24,14 @@ COMMANDS = {
         "evaluation.sensitivity",
         "Re-score exploratory AU vehicle subset excluding CMU source stems",
     ),
+    "vrp-reference": (
+        "evaluation.vrp_reference",
+        "Collect predictions from a capped VRP test worker",
+    ),
+    "summarize-vrp-reference": (
+        "evaluation.summarize_vrp_reference",
+        "Pool VRP worker predictions and compute COCO metrics",
+    ),
     "vrp-eval": (
         "evaluation.vrp_eval",
         "Evaluate all eight VRP exports on a single-class COCO ZIP",
@@ -99,8 +107,7 @@ def main(argv=None):
     if cmd not in COMMANDS:
         valid = ", ".join(COMMANDS)
         sys.stderr.write(
-            f"python -m evaluation: unknown command '{cmd}'\n"
-            f"Choose from: {valid}\n"
+            f"python -m evaluation: unknown command '{cmd}'\nChoose from: {valid}\n"
         )
         return 2
     module_name, _ = COMMANDS[cmd]

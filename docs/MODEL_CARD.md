@@ -1444,6 +1444,24 @@ with Image.open("photo.jpg") as src:
 
 All evaluations share the same postprocessing pipeline (`NMS` at IoU `0.45` for YOLOv8n; no NMS for the RT-DETRv2 reference). Precision, recall, and F1 match the CLI defaults (`score > 0.05`, top `3` boxes, greedy one-to-one matching at IoU `≥ 0.50`). COCO single-class `mAP@50`, `mAP@75`, `mAP@50–95`, and `AR@100` rank up to `100` boxes per image with `score > 0` (except the historical six-model YOLOv9-T comparison in [`docs/BENCHMARKS.md`](https://github.com/imsobluu/thai-plate-detector/blob/main/docs/BENCHMARKS.md), which uses `score > 0.001` to match the YOLOv9-T score floor).
 
+### RT-DETRv2 comparison on VRP test
+
+On 882 images with 902 labeled plates, RT-DETRv2 and VRP 640 INT8 each missed 17 plates at a score cutoff of 0.20. They missed different plates. VRP 480 INT8 recorded two fewer false positives than RT-DETRv2 and six more misses.
+
+<!-- BEGIN GENERATED: vrp-reference -->
+| Detector | AP50 | AP50–95 | F1 (>0.20) | Mean (ms) | p95 (ms) | Peak RSS (MiB) | Speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RT-DETRv2 FP32 | 98.56% | 71.10% | 97.95% | 4,832.5 | 8,155.9 | 447.8 | 1.0× |
+| `vrp-256-int8` | 96.35% | 67.95% | 96.21% | 40.3 | 90.6 | 96.7 | 120.1× |
+| `vrp-320-int8` | 97.04% | 68.86% | 97.16% | 36.0 | 74.5 | 99.6 | 134.3× |
+| `vrp-480-int8` | 97.90% | 70.28% | 97.72% | 94.2 | 169.5 | 118.8 | 51.3× |
+| `vrp-640-int8` | 98.71% | 70.66% | 97.68% | 177.1 | 328.5 | 147.8 | 27.3× |
+<!-- END GENERATED: vrp-reference -->
+
+Each worker had 0.5 vCPU and 512 MiB with no swap. Six RT-DETRv2 workers split the images. One worker per YOLOv8n model processed the full split. Speedup compares mean time per image, including JPEG decoding and postprocessing. Concurrent workers shared a host, so contention can affect the timing order. AP uses up to 100 ranked detections. F1 uses the top three at IoU ≥ 0.50.
+
+[Detection counts at 0.05 and 0.20 and reproduction instructions](https://github.com/imsobluu/thai-plate-detector/blob/main/docs/BENCHMARKS.md#rt-detrv2-comparison-on-vrp-test) · [Full results](https://github.com/imsobluu/thai-plate-detector/blob/main/benchmarks/results/vrp-reference.json)
+
 <a id="vrp-models"></a>
 ### VRP test accuracy (in-domain held-out test)
 

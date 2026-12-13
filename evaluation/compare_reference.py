@@ -40,10 +40,12 @@ def reference(path):
 
 
 def rtdetr(rt, im, threshold=0.05, max_detections=3):
-    if im.size != (640, 640):
-        raise ValueError("Expected square CMU images")
+    w, h = im.size
+    rgb = im.convert("RGB")
+    if rgb.size != (640, 640):
+        rgb = rgb.resize((640, 640), Image.Resampling.BILINEAR)
     x = np.ascontiguousarray(
-        np.asarray(im.convert("RGB")).transpose(2, 0, 1)[None], dtype=np.float32
+        np.asarray(rgb).transpose(2, 0, 1)[None], dtype=np.float32
     )
     x *= np.float32(1 / 255)
     logits, boxes = rt.run(["logits", "pred_boxes"], {"pixel_values": x})
@@ -59,8 +61,9 @@ def rtdetr(rt, im, threshold=0.05, max_detections=3):
         if scores[i] <= threshold or len(out) == max_detections:
             break
         center, size = boxes[0, i].reshape(2, 2)
-        lo = np.floor((center - size / 2) * 640).clip(0, 640)
-        hi = np.ceil((center + size / 2) * 640).clip(0, 640)
+        bounds = np.asarray((w, h), dtype=np.float32)
+        lo = np.floor((center - size / 2) * bounds).clip(0, bounds)
+        hi = np.ceil((center + size / 2) * bounds).clip(0, bounds)
         if (hi > lo).all():
             out.append(
                 {

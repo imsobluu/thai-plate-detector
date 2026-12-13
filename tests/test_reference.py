@@ -39,6 +39,18 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rtdetr(runtime, image)
 
+    def test_reference_scales_original_axes_independently(self):
+        class CheckShape(FakeModel):
+            def run(self, names, inputs):
+                assert inputs["pixel_values"].shape == (1, 3, 640, 640)
+                return super().run(names, inputs)
+
+        for w, h in [(472, 303), (303, 472), (1280, 720)]:
+            boxes = rtdetr(CheckShape(), Image.new("L", (w, h)))
+            self.assertEqual(
+                boxes[0]["xyxy"], [w // 4, h // 4, (3 * w + 3) // 4, (3 * h + 3) // 4]
+            )
+
     def test_report(self):
         models = json.loads((RESULTS_DIR / "reference.json").read_text())["models"]
         validate(models)

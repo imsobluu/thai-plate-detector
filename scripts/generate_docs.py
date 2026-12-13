@@ -39,6 +39,7 @@ RESULTS_FILES = (
     "reference.json",
     "vrp-complexity.json",
     "vrp-test.json",
+    "vrp-reference.json",
 )
 HISTORICAL_FILES = (
     "comparison.json",
@@ -275,6 +276,13 @@ def verify_report_digests(root: Path, reports: dict[str, Any]) -> None:
             reports["reference.json"]["models"][vrp_name]["sha256"],
             rel,
         )
+
+    reference = reports["vrp-reference.json"]["models"]
+    if reference["rtdetr"]["sha256"] != reports["reference.json"]["models"]["rtdetr"]["sha256"]:
+        raise ValueError("RT-DETR reference changed between datasets")
+    for name, _, precision in VRP_EXPORTS:
+        if precision == "int8":
+            check("vrp-reference.json", name, reference[name]["sha256"], f"models/{name}.onnx")
 
     if mismatches:
         joined = "\n  - ".join(mismatches)
@@ -711,6 +719,31 @@ def build_negative_scenes_table(reports: dict[str, Any]) -> str:
     return render_table(headers, alignments, rows)
 
 
+def vrp_comparison(reports: dict[str, Any], *, counts: bool = False) -> str:
+    models = reports["vrp-reference.json"]["models"]
+    headers = (
+        ["Detector", "Score above", "TP", "FP", "FN", "Precision", "Recall", "F1"]
+        if counts else
+        ["Detector", "AP50", "AP50–95", "F1 (>0.20)", "Mean (ms)", "p95 (ms)", "Peak RSS (MiB)", "Speedup"]
+    )
+    rows = []
+    for key in ["rtdetr", *(name for name, _, kind in VRP_EXPORTS if kind == "int8")]:
+        label = "RT-DETRv2 FP32" if key == "rtdetr" else f"`{key}`"
+        row = models[key]
+        m = row["metrics"]
+        if (m["images"], m["plates"]) != (882, 902):
+            raise ValueError(f"Unexpected VRP sample size for {key}")
+        if counts:
+            for threshold, point in [("0.05", m), ("0.20", row["score_above_020"])]:
+                rows.append([label, threshold, str(point["tp"]), str(point["fp"]), str(point["fn"]),
+                             pct(point["precision"]), pct(point["recall"]), pct(point["f1"])])
+        else:
+            rows.append([label, pct(m["map50"]), pct(m["map50_95"]), pct(row["score_above_020"]["f1"]),
+                         f"{row['mean_ms']:,.1f}", f"{row['p95_ms']:,.1f}", f"{row['peak_rss_mib']:.1f}",
+                         f"{models['rtdetr']['mean_ms'] / row['mean_ms']:.1f}×"])
+    return render_table(headers, ["---"] + ["---:"] * (len(headers) - 1), rows)
+
+
 def build_reference_cmu_table(reports: dict[str, Any]) -> str:
     ref = reports["reference.json"]["models"]
     order: list[tuple[str, str, int, str]] = [
@@ -922,6 +955,8 @@ def build_blocks(reports: dict[str, Any]) -> dict[str, str]:
         "yolov9-comparison": build_yolov9_comparison_table(reports),
         "yolov9-transfer": build_yolov9_transfer_table(reports),
         "negative-scenes": build_negative_scenes_table(reports),
+        "vrp-reference": vrp_comparison(reports),
+        "vrp-reference-counts": vrp_comparison(reports, counts=True),
         "reference-cmu-52": build_reference_cmu_table(reports),
     }
 
