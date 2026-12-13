@@ -1,0 +1,73 @@
+{
+  "all_ok": true,
+  "models": {
+    "256-fp32": {
+      "model": "256-fp32",
+      "original_name": "detector.onnx",
+      "packaged_name": "plate-256-fp32.onnx",
+      "pre_sha256": "ea620d27730ec2c030274f31ec9cd6b62dd20e06e3dc462995674021cd494d83",
+      "pre_bytes": 12097637,
+      "packaged_sha256": "59b54b7eb2f9c5625571098dc431046b272919685cac4f3cd8c645a6ca2c9715",
+      "packaged_bytes": 12097642,
+      "re_stamped_sha256": "59b54b7eb2f9c5625571098dc431046b272919685cac4f3cd8c645a6ca2c9715",
+      "graph_sha256": "1c20268453ccb92de68e382414da61abdebbb25a4ff74f91be60a09698a50c2d",
+      "graph_identical": true,
+      "exact_byte_match": true,
+      "post_sha256_match": true,
+      "manifest_sha256_match": true,
+      "recorded_original_sha256_match": null,
+      "ok": true
+    },
+    "256-int8": {
+      "model": "256-int8",
+      "original_name": "detector-int8.onnx",
+      "packaged_name": "plate-256-int8.onnx",
+      "pre_sha256": "5a22e80180d2317ab4b9ebe784e186e78b7fd61391179089b8a59b9a60dcf501",
+      "pre_bytes": 3306957,
+      "packaged_sha256": "703dcf7ff97ee045860e3b00bf54c7b47b2d1628c40772ede1b3e35c3b997575",
+      "packaged_bytes": 3306962,
+      "re_stamped_sha256": "703dcf7ff97ee045860e3b00bf54c7b47b2d1628c40772ede1b3e35c3b997575",
+      "graph_sha256": "c76c44b34c2a555e55a6c3dc9e7003b40ba1964d2608c604241931b2bfef535e",
+      "graph_identical": true,
+      "exact_byte_match": true,
+      "post_sha256_match": true,
+      "manifest_sha256_match": true,
+      "recorded_original_sha256_match": true,
+      "ok": true
+    },
+    "320-fp32": {
+      "model": "320-fp32",
+      "original_name": "detector.onnx",
+      "packaged_name": "plate-320-fp32.onnx",
+      "pre_sha256": "83a5490330303c7e1446055c3d2cdabdfc223095cec9e2c1fde0a6dd38b33f1d",
+      "pre_bytes": 12112765,
+      "packaged_sha256": "026071c7d3d8bfcf58bf7053196b4abd74612cc32351e15a7927d83df6e00340",
+      "packaged_bytes": 12112770,
+      "re_stamped_sha256": "026071c7d3d8bfcf58bf7053196b4abd74612cc32351e15a7927d83df6e00340",
+      "graph_sha256": "7098ba8d1a283873b58d402b5714cf5acdb57240649fee00478839735f27e980",
+      "graph_identical": true,
+      "exact_byte_match": true,
+      "post_sha256_match": true,
+      "manifest_sha256_match": true,
+      "recorded_original_sha256_match": null,
+      "ok": true
+    },
+    "320-int8": {
+      "model": "320-int8",
+      "original_name": "detector-int8.onnx",
+      "packaged_name": "plate-320-int8.onnx",
+      "pre_sha256": "03a175f04e9be41a21ce8c6a51b7d49d013a3d7e32bc847da242f5140946a82b",
+      "pre_bytes": 3322067,
+      "packaged_sha256": "fe83eeba22b8339193755f72d8f9cc9465b2c737e66fc4a78945f6fe0761060d",
+      "packaged_bytes": 3322072,
+      "re_stamped_sha256": "fe83eeba22b8339193755f72d8f9cc9465b2c737e66fc4a78945f6fe0761060d",
+      "graph_sha256": "2ad855d1ba3a95b4298428e20c121c8c8467dfb4c5a323c6e6318dc6e48ae199",
+      "graph_identical": true,
+      "exact_byte_match": true,
+      "post_sha256_match": true,
+      "manifest_sha256_match": true,
+      "recorded_original_sha256_match": true,
+      "ok": true
+    }
+  }
+}

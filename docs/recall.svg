@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 378" role="img" aria-labelledby="title desc">
+<title id="title">Detection recall across two datasets</title>
+<desc id="desc">Each row compares CMU validation recall with external test recall at a shared score cutoff of 0.05.</desc>
+<rect width="880" height="378" rx="14" fill="#101e32"/>
+<g font-family="system-ui, sans-serif" font-size="14" fill="#f2f6fc">
+<text x="23" y="34" font-size="19" font-weight="700">How many plates did each model find?</text>
+<text x="23" y="60" fill="#bccde0">Recall at score above 0.05 and IoU ≥ 0.50 · up to three boxes per image</text>
+<text x="23" y="98" fill="#b5c9de">Export</text>
+<text x="705" y="98" fill="#63c9fa">VRP</text><text x="791" y="98" fill="#5edab3">CMU</text>
+<text x="170" y="98" text-anchor="middle" fill="#bccde0">0%</text><path d="M170 110v218" stroke="#31435b"/>
+<text x="270" y="98" text-anchor="middle" fill="#bccde0">20%</text><path d="M270 110v218" stroke="#31435b"/>
+<text x="370" y="98" text-anchor="middle" fill="#bccde0">40%</text><path d="M370 110v218" stroke="#31435b"/>
+<text x="470" y="98" text-anchor="middle" fill="#bccde0">60%</text><path d="M470 110v218" stroke="#31435b"/>
+<text x="570" y="98" text-anchor="middle" fill="#bccde0">80%</text><path d="M570 110v218" stroke="#31435b"/>
+<text x="670" y="98" text-anchor="middle" fill="#bccde0">100%</text><path d="M670 110v218" stroke="#31435b"/>
+<text x="23" y="135">320 INT8</text><path d="M453.25942350332593 130 H660.3846153846154" stroke="#8299ae" stroke-width="2"/>
+<circle cx="453.25942350332593" cy="130" r="5" fill="#63c9fa"/><text x="705" y="135" fill="#63c9fa">56.7%</text>
+<circle cx="660.3846153846154" cy="130" r="5" fill="#5edab3"/><text x="791" y="135" fill="#5edab3">98.1%</text>
+<text x="23" y="172">320 FP32</text><path d="M444.39024390243907 167 H650.7692307692307" stroke="#8299ae" stroke-width="2"/>
+<circle cx="444.39024390243907" cy="167" r="5" fill="#63c9fa"/><text x="705" y="172" fill="#63c9fa">54.9%</text>
+<circle cx="650.7692307692307" cy="167" r="5" fill="#5edab3"/><text x="791" y="172" fill="#5edab3">96.2%</text>
+<text x="23" y="209">256 INT8</text><path d="M457.69401330376945 204 H660.3846153846154" stroke="#8299ae" stroke-width="2"/>
+<circle cx="457.69401330376945" cy="204" r="5" fill="#63c9fa"/><text x="705" y="209" fill="#63c9fa">57.5%</text>
+<circle cx="660.3846153846154" cy="204" r="5" fill="#5edab3"/><text x="791" y="209" fill="#5edab3">98.1%</text>
+<text x="23" y="246">256 FP32</text><path d="M459.91130820399115 241 H660.3846153846154" stroke="#8299ae" stroke-width="2"/>
+<circle cx="459.91130820399115" cy="241" r="5" fill="#63c9fa"/><text x="705" y="246" fill="#63c9fa">58.0%</text>
+<circle cx="660.3846153846154" cy="241" r="5" fill="#5edab3"/><text x="791" y="246" fill="#5edab3">98.1%</text>
+<text x="23" y="283">YOLOv9-T 256</text><path d="M637.8492239467848 278 H670.0" stroke="#8299ae" stroke-width="2"/>
+<circle cx="637.8492239467848" cy="278" r="5" fill="#63c9fa"/><text x="705" y="283" fill="#63c9fa">93.6%</text>
+<circle cx="670.0" cy="278" r="5" fill="#5edab3"/><text x="791" y="283" fill="#5edab3">100.0%</text>
+<text x="23" y="320">YOLOv9-T 384</text><path d="M647.8270509977827 315 H670.0" stroke="#8299ae" stroke-width="2"/>
+<circle cx="647.8270509977827" cy="315" r="5" fill="#63c9fa"/><text x="705" y="320" fill="#63c9fa">95.6%</text>
+<circle cx="670.0" cy="315" r="5" fill="#5edab3"/><text x="791" y="320" fill="#5edab3">100.0%</text>
+<text x="23" y="358" fill="#bccde0">VRP test · 902 plates       CMU validation · 52 plates       Baseline training overlap is unknown.</text></g></svg>

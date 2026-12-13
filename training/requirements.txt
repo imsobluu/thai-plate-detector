@@ -1,0 +1,23 @@
+# Training, ONNX complexity analysis, and packaging dependencies.
+# Keep these dependencies out of root requirements.txt (CPU inference only).
+#
+# Full CUDA training (training/train.py) in an isolated Python 3.12 venv:
+#   python -m pip install -r training/requirements.txt
+# CPU-only ONNX complexity, packaging, and tests (no PyTorch/Ultralytics):
+#   python -m pip install -r requirements.txt onnx==1.23.2
+#
+# Provenance of pinned versions (no unrecorded historical versions invented):
+# - numpy==2.5.5, onnxruntime==1.31.1, Pillow==13.0.0: root requirements.txt
+# - onnx==1.23.2: documented in README.md and CONTRIBUTING.md
+# - ultralytics==8.4.165: verified in models/*.onnx metadata and benchmarks/results.json
+# - torch==2.14.1: verified in models/plate-{256,320}-fp32.onnx producer_version
+# - PyYAML: imported by training/train.py; exact historical version was not recorded
+#
+# Historical Colab GPU model, NVIDIA driver, CUDA/cuDNN versions, Python patch
+# version, torchvision version, and PyTorch CUDA wheel tag (+cuXXX) were not
+# recorded. Select a CUDA-enabled torch==2.14.1 wheel matching your target GPU.
+-r ../requirements.txt
+onnx==1.23.2
+ultralytics==8.4.165
+torch==2.14.1
+PyYAML

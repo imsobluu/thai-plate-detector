@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 408" role="img" aria-labelledby="title desc">
+    <title id="title">Plate detector performance on the CMU validation set</title>
+    <desc id="desc">Six models ordered by mean full pipeline time. Bars show mean milliseconds, average precision and peak memory. Exact values are in the companion table.</desc>
+    <rect width="880" height="408" rx="14" fill="#101e32"/>
+    <g font-family="system-ui, sans-serif" font-size="14" fill="#f2f6fc">
+    <text x="23" y="34" font-weight="700" font-size="19">Plate detection on a half CPU core</text>
+    <text x="23" y="59" fill="#bccde0">Linux ARM64 · 512 MiB · batch 1 · 52 validation images for accuracy</text>
+<text x="23" y="99" fill="#b5c9de" font-weight="600">Export</text>
+<text x="190" y="99" fill="#b5c9de" font-weight="600">Mean time (ms)</text>
+<text x="418" y="99" fill="#b5c9de" font-weight="600">CMU mAP@50–95</text>
+<text x="646" y="99" fill="#b5c9de" font-weight="600">Peak RSS (MiB)</text>
+<text x="23" y="138" font-weight="600">256 INT8</text>
+<rect x="190" y="128" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="190" y="128" width="23.58" height="9" rx="4" fill="#63c9fa"/>
+<text x="332" y="138">27.4</text>
+<rect x="418" y="128" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="418" y="128" width="102.2" height="9" rx="4" fill="#5edab3"/>
+<text x="560" y="138">77.4%</text>
+<rect x="646" y="128" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="646" y="128" width="107.73" height="9" rx="4" fill="#d2adff"/>
+<text x="788" y="138">94.2</text>
+<text x="23" y="179" font-weight="600">320 INT8</text>
+<rect x="190" y="169" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="190" y="169" width="38.11" height="9" rx="4" fill="#63c9fa"/>
+<text x="332" y="179">44.3</text>
+<rect x="418" y="169" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="418" y="169" width="104.88" height="9" rx="4" fill="#5edab3"/>
+<text x="560" y="179">79.5%</text>
+<rect x="646" y="169" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="646" y="169" width="110.6" height="9" rx="4" fill="#d2adff"/>
+<text x="788" y="179">96.7</text>
+<text x="23" y="220" font-weight="600">256 FP32</text>
+<rect x="190" y="210" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="190" y="210" width="49.48" height="9" rx="4" fill="#63c9fa"/>
+<text x="332" y="220">57.6</text>
+<rect x="418" y="210" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="418" y="210" width="103.33" height="9" rx="4" fill="#5edab3"/>
+<text x="560" y="220">78.3%</text>
+<rect x="646" y="210" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="646" y="210" width="119.0" height="9" rx="4" fill="#d2adff"/>
+<text x="788" y="220">104.1</text>
+<text x="23" y="261" font-weight="600">YOLOv9-T 256</text>
+<rect x="190" y="251" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="190" y="251" width="59.27" height="9" rx="4" fill="#63c9fa"/>
+<text x="332" y="261">69.0</text>
+<rect x="418" y="251" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="418" y="251" width="78.65" height="9" rx="4" fill="#5edab3"/>
+<text x="560" y="261">59.6%</text>
+<rect x="646" y="251" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="646" y="251" width="116.75" height="9" rx="4" fill="#d2adff"/>
+<text x="788" y="261">102.1</text>
+<text x="23" y="302" font-weight="600">320 FP32</text>
+<rect x="190" y="292" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="190" y="292" width="69.19" height="9" rx="4" fill="#63c9fa"/>
+<text x="332" y="302">80.5</text>
+<rect x="418" y="292" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="418" y="292" width="105.08" height="9" rx="4" fill="#5edab3"/>
+<text x="560" y="302">79.6%</text>
+<rect x="646" y="292" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="646" y="292" width="124.92" height="9" rx="4" fill="#d2adff"/>
+<text x="788" y="302">109.3</text>
+<text x="23" y="343" font-weight="600">YOLOv9-T 384</text>
+<rect x="190" y="333" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="190" y="333" width="132.0" height="9" rx="4" fill="#63c9fa"/>
+<text x="332" y="343">153.6</text>
+<rect x="418" y="333" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="418" y="333" width="79.69" height="9" rx="4" fill="#5edab3"/>
+<text x="560" y="343">60.4%</text>
+<rect x="646" y="333" width="132" height="9" rx="4" fill="#31435b"/>
+<rect x="646" y="333" width="132.0" height="9" rx="4" fill="#d2adff"/>
+<text x="788" y="343">115.5</text>
+<text x="23" y="384" fill="#bccde0">Time includes ZIP read through filtering. Each column starts at zero. Lower time and RAM are better.</text></g></svg>

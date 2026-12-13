@@ -1,0 +1,87 @@
+{
+  "inference_requirements": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.31.1",
+    "Pillow": "13.0.0"
+  },
+  "training_requirements": {
+    "includes": [
+      "../requirements.txt"
+    ],
+    "packages": {
+      "onnx": "1.23.2",
+      "ultralytics": "8.4.165",
+      "torch": "2.14.1",
+      "PyYAML": null
+    }
+  },
+  "verified_from_artifacts": {
+    "onnx_metadata_inspected": true,
+    "torch_export_producer_versions": [
+      "2.14.1"
+    ],
+    "ultralytics_versions": [
+      "8.4.165"
+    ],
+    "dataset_sha256": "cba51c861519aae0f1bd9f6b1d946e306fa06f497de8b6f8b9a8c88b07119189",
+    "recorded_original_int8_sha256": {
+      "320-int8": "03a175f04e9be41a21ce8c6a51b7d49d013a3d7e32bc847da242f5140946a82b",
+      "256-int8": "5a22e80180d2317ab4b9ebe784e186e78b7fd61391179089b8a59b9a60dcf501"
+    },
+    "pre_packaging_sha256": {
+      "256-fp32": "ea620d27730ec2c030274f31ec9cd6b62dd20e06e3dc462995674021cd494d83",
+      "256-int8": "5a22e80180d2317ab4b9ebe784e186e78b7fd61391179089b8a59b9a60dcf501",
+      "320-fp32": "83a5490330303c7e1446055c3d2cdabdfc223095cec9e2c1fde0a6dd38b33f1d",
+      "320-int8": "03a175f04e9be41a21ce8c6a51b7d49d013a3d7e32bc847da242f5140946a82b"
+    },
+    "models": {
+      "320-int8": {
+        "ir_version": 8,
+        "opset": 17,
+        "producer_name": "onnx.quantize",
+        "producer_version": "0.1.0",
+        "ultralytics_version": "8.4.165",
+        "export_date_utc": "2026-12-12T23:08:34.191443+00:00",
+        "description": "Thai plate detector | YOLOv8n 320 INT8 | CMU Thailand License Plates v1"
+      },
+      "320-fp32": {
+        "ir_version": 8,
+        "opset": 17,
+        "producer_name": "pytorch",
+        "producer_version": "2.14.1",
+        "ultralytics_version": "8.4.165",
+        "export_date_utc": "2026-12-12T23:08:34.191443+00:00",
+        "description": "Thai plate detector | YOLOv8n 320 FP32 | CMU Thailand License Plates v1"
+      },
+      "256-int8": {
+        "ir_version": 8,
+        "opset": 17,
+        "producer_name": "onnx.quantize",
+        "producer_version": "0.1.0",
+        "ultralytics_version": "8.4.165",
+        "export_date_utc": "2026-12-12T23:09:03.046028+00:00",
+        "description": "Thai plate detector | YOLOv8n 256 INT8 | CMU Thailand License Plates v1"
+      },
+      "256-fp32": {
+        "ir_version": 8,
+        "opset": 17,
+        "producer_name": "pytorch",
+        "producer_version": "2.14.1",
+        "ultralytics_version": "8.4.165",
+        "export_date_utc": "2026-12-12T23:09:03.046028+00:00",
+        "description": "Thai plate detector | YOLOv8n 256 FP32 | CMU Thailand License Plates v1"
+      }
+    }
+  },
+  "unrecorded_historical_fields": [
+    "colab_gpu_model",
+    "nvidia_driver_version",
+    "cuda_toolkit_version",
+    "cudnn_version",
+    "training_os_and_kernel",
+    "training_python_version",
+    "torch_cuda_wheel_tag",
+    "torchvision_version",
+    "pyyaml_version"
+  ]
+}

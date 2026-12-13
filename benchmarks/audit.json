@@ -1,0 +1,888 @@
+{
+  "protocol": "Dataset geometry and split-leakage audit. Exact screens compare SHA-256 of raw encoded file bytes, decoded RGB pixel bytes, decoded 8-bit grayscale pixel bytes, Roboflow source stems (prefix before '.rf.'), and box IoU (>= 0.999) for stem matches. Near-duplicate screens compute 32x32 grayscale zero-mean unit-norm Pearson correlation (normal and horizontally flipped), contrast-resilient 32x32 gradient-magnitude (edge) correlation, 63-bit 32x32 DCT perceptual hash (pHash Hamming <= 0, <= 4, <= 6), and 64-bit 9x8 difference hash (dHash <= 0, <= 4). COCO box size buckets use pixel area: small < 32^2 (1024), medium [32^2, 96^2) ([1024, 9216)), large >= 96^2 (9216). No filenames, private IDs, timestamps, or local paths are written.",
+  "reproduce": "python audit.py --cmu /path/to/cmu-v1.zip --au /path/to/au-test.zip --vrp /path/to/vrp-test.zip",
+  "provenance": {
+    "cmu": {
+      "name": "CMU Thailand License Plates v1",
+      "source": "https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "archive_format": "YOLOv8 ZIP with train/, valid/, and test/ at archive root; each split contains images/*.jpg and matching labels/*.txt with single-class (0) YOLO boxes or polygons.",
+      "archive_sha256": "5fcf850dfdad6b5a8b4564e21aefd9e6a37090f191e13276a9fdedc045baa229",
+      "content_sha256": "9ffb38c29cb5ed09ede912957ccccbed2cf14353aed4f72f4a6848a0332efec7",
+      "note": "Outer Roboflow ZIP digests vary across exports due to export timestamps in metadata headers; content_sha256 binds the split assignments, raw image bytes, and parsed boxes."
+    },
+    "au": {
+      "name": "AU Parking v4 (test)",
+      "source": "https://universe.roboflow.com/au-parking-ffplf/license-plate-eql7j",
+      "mirror": "https://github.com/llsrwsaint225/Thai-License-Plate-Dataset/tree/537587b2dbb1b622c5b0da373d4651d64e6b5f4c/test",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "archive_format": "YOLOv8 ZIP with test/images/*.jpg and test/labels/*.txt at archive root (repack the test/ directory from the GitHub mirror at the pinned revision or export the v4 test split in YOLOv8 format).",
+      "archive_sha256": "7dab84bbe7e7334d3600eead26a3656aac58e981a467de74361bfe13bfc2aa49",
+      "content_sha256": "c62c83ef7ca9a1e5434fd205bf25de6c1a31e4f972df4e3eaee6e40b1d649f54"
+    },
+    "vrp": {
+      "name": "Vehicle Registration Plates (test)",
+      "source": "https://huggingface.co/datasets/keremberke/license-plate-object-detection/tree/a51194c739991abb50ac8afe14704aa99a66cf51/data",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "archive_format": "COCO detection ZIP (data/test.zip from Hugging Face) containing _annotations.coco.json with one license-plate category, iscrowd == 0, positive [x, y, w, h] boxes, and the referenced .jpg files in the same archive directory.",
+      "archive_sha256": "8fbc65b333765e9883ba0a86a767c87875c6e1a420ff9eb6c411ed9e58155026",
+      "content_sha256": "79c1cb6b96dcdeacd952683c06fe0a974c253bacb30d526a8734edb1e7ac7527"
+    }
+  },
+  "datasets": {
+    "cmu": {
+      "all": {
+        "images": 200,
+        "plates": 201,
+        "empty_images": 0,
+        "rect_boxes": 195,
+        "polygon_boxes": 6,
+        "plates_per_image": {
+          "1": 199,
+          "2": 1
+        },
+        "grayscale_images": 0,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 200
+          }
+        ],
+        "full_frame_boxes": 0,
+        "near_full_frame_boxes": 0,
+        "coco_size_counts": {
+          "small": 0,
+          "medium": 142,
+          "large": 59
+        },
+        "relative_width_quantiles": {
+          "min": 0.051077953124999985,
+          "p10": 0.09687499999999998,
+          "p50": 0.14140625,
+          "p90": 0.20078125,
+          "max": 0.25390624999999994
+        },
+        "area_px2_quantiles": {
+          "min": 1160.0000000000023,
+          "p10": 3771.749999999993,
+          "p50": 7228.5000000000055,
+          "p90": 11069.500000000002,
+          "max": 22099.999999999996
+        }
+      },
+      "train": {
+        "images": 141,
+        "plates": 142,
+        "empty_images": 0,
+        "rect_boxes": 139,
+        "polygon_boxes": 3,
+        "plates_per_image": {
+          "1": 140,
+          "2": 1
+        },
+        "grayscale_images": 0,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 141
+          }
+        ],
+        "full_frame_boxes": 0,
+        "near_full_frame_boxes": 0,
+        "coco_size_counts": {
+          "small": 0,
+          "medium": 100,
+          "large": 42
+        },
+        "relative_width_quantiles": {
+          "min": 0.051077953124999985,
+          "p10": 0.10015625,
+          "p50": 0.14140625,
+          "p90": 0.20148437500000002,
+          "max": 0.25390624999999994
+        },
+        "area_px2_quantiles": {
+          "min": 1160.0000000000023,
+          "p10": 3968.5499999999997,
+          "p50": 7247.75,
+          "p90": 11091.549999999994,
+          "max": 22099.999999999996
+        }
+      },
+      "valid": {
+        "images": 52,
+        "plates": 52,
+        "empty_images": 0,
+        "rect_boxes": 50,
+        "polygon_boxes": 2,
+        "plates_per_image": {
+          "1": 52
+        },
+        "grayscale_images": 0,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 52
+          }
+        ],
+        "full_frame_boxes": 0,
+        "near_full_frame_boxes": 0,
+        "coco_size_counts": {
+          "small": 0,
+          "medium": 37,
+          "large": 15
+        },
+        "relative_width_quantiles": {
+          "min": 0.0734375,
+          "p10": 0.08695312499999992,
+          "p50": 0.14738947265625002,
+          "p90": 0.19960937499999998,
+          "max": 0.2125
+        },
+        "area_px2_quantiles": {
+          "min": 2303.0000000000027,
+          "p10": 2835.6750000000006,
+          "p50": 7229.750000000002,
+          "p90": 11051.425000000005,
+          "max": 12352.500000000007
+        }
+      },
+      "test": {
+        "images": 7,
+        "plates": 7,
+        "empty_images": 0,
+        "rect_boxes": 6,
+        "polygon_boxes": 1,
+        "plates_per_image": {
+          "1": 7
+        },
+        "grayscale_images": 0,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 7
+          }
+        ],
+        "full_frame_boxes": 0,
+        "near_full_frame_boxes": 0,
+        "coco_size_counts": {
+          "small": 0,
+          "medium": 5,
+          "large": 2
+        },
+        "relative_width_quantiles": {
+          "min": 0.09609374999999999,
+          "p10": 0.11015178750000007,
+          "p50": 0.13984375,
+          "p90": 0.1765625,
+          "max": 0.1953125
+        },
+        "area_px2_quantiles": {
+          "min": 5008.500000000004,
+          "p10": 5018.224906521774,
+          "p50": 6533.5,
+          "p90": 10542.5,
+          "max": 11000.0
+        }
+      }
+    },
+    "au": {
+      "all": {
+        "images": 816,
+        "plates": 840,
+        "empty_images": 0,
+        "rect_boxes": 832,
+        "polygon_boxes": 8,
+        "plates_per_image": {
+          "1": 801,
+          "2": 10,
+          "3": 3,
+          "4": 1,
+          "6": 1
+        },
+        "grayscale_images": 816,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 816
+          }
+        ],
+        "full_frame_boxes": 657,
+        "near_full_frame_boxes": 694,
+        "coco_size_counts": {
+          "small": 19,
+          "medium": 76,
+          "large": 745
+        },
+        "relative_width_quantiles": {
+          "min": 0.0109375,
+          "p10": 0.16007812500000002,
+          "p50": 1.0,
+          "p90": 1.0,
+          "max": 1.0
+        },
+        "area_px2_quantiles": {
+          "min": 75.0,
+          "p10": 7962.280635607179,
+          "p50": 409600.0,
+          "p90": 409600.0,
+          "max": 409600.0
+        }
+      },
+      "under_half": {
+        "images": 108,
+        "plates": 131,
+        "empty_images": 0,
+        "rect_boxes": 124,
+        "polygon_boxes": 7,
+        "plates_per_image": {
+          "1": 94,
+          "2": 9,
+          "3": 3,
+          "4": 1,
+          "6": 1
+        },
+        "grayscale_images": 108,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 108
+          }
+        ],
+        "full_frame_boxes": 0,
+        "near_full_frame_boxes": 0,
+        "coco_size_counts": {
+          "small": 19,
+          "medium": 76,
+          "large": 36
+        },
+        "relative_width_quantiles": {
+          "min": 0.0109375,
+          "p10": 0.032031250000000025,
+          "p50": 0.140625,
+          "p90": 0.2335937500000001,
+          "max": 0.4921875
+        },
+        "area_px2_quantiles": {
+          "min": 75.0,
+          "p10": 441.0,
+          "p50": 6404.75,
+          "p90": 15205.500000000005,
+          "max": 77017.5
+        }
+      },
+      "half_or_more": {
+        "images": 708,
+        "plates": 709,
+        "empty_images": 0,
+        "rect_boxes": 708,
+        "polygon_boxes": 1,
+        "plates_per_image": {
+          "1": 707,
+          "2": 1
+        },
+        "grayscale_images": 708,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 1,
+        "top_resolutions": [
+          {
+            "width": 640,
+            "height": 640,
+            "images": 708
+          }
+        ],
+        "full_frame_boxes": 657,
+        "near_full_frame_boxes": 694,
+        "coco_size_counts": {
+          "small": 0,
+          "medium": 0,
+          "large": 709
+        },
+        "relative_width_quantiles": {
+          "min": 0.5293558703124999,
+          "p10": 1.0,
+          "p50": 1.0,
+          "p90": 1.0,
+          "max": 1.0
+        },
+        "area_px2_quantiles": {
+          "min": 74472.75000000001,
+          "p10": 409600.0,
+          "p50": 409600.0,
+          "p90": 409600.0,
+          "max": 409600.0
+        }
+      }
+    },
+    "vrp": {
+      "all": {
+        "images": 882,
+        "plates": 902,
+        "empty_images": 0,
+        "rect_boxes": 902,
+        "polygon_boxes": 0,
+        "plates_per_image": {
+          "1": 866,
+          "2": 13,
+          "3": 2,
+          "4": 1
+        },
+        "grayscale_images": 0,
+        "exif_non_identity_orientation_images": 0,
+        "unique_resolutions": 76,
+        "top_resolutions": [
+          {
+            "width": 472,
+            "height": 303,
+            "images": 750
+          },
+          {
+            "width": 600,
+            "height": 450,
+            "images": 20
+          },
+          {
+            "width": 1024,
+            "height": 768,
+            "images": 11
+          },
+          {
+            "width": 600,
+            "height": 480,
+            "images": 5
+          },
+          {
+            "width": 400,
+            "height": 225,
+            "images": 5
+          }
+        ],
+        "full_frame_boxes": 0,
+        "near_full_frame_boxes": 0,
+        "coco_size_counts": {
+          "small": 151,
+          "medium": 707,
+          "large": 44
+        },
+        "relative_width_quantiles": {
+          "min": 0.0175,
+          "p10": 0.08478678644067797,
+          "p50": 0.19279661016949154,
+          "p90": 0.25,
+          "max": 0.934375
+        },
+        "area_px2_quantiles": {
+          "min": 48.0,
+          "p10": 660.3000000000001,
+          "p50": 3453.0,
+          "p90": 7824.599999999999,
+          "max": 499067.1249407999
+        }
+      }
+    }
+  },
+  "leakage_audit": {
+    "cmu_intra_split": {
+      "all": {
+        "images": 200,
+        "exact_file_duplicates": 0,
+        "exact_rgb_duplicates": 0,
+        "exact_grayscale_duplicates": 0,
+        "duplicate_source_stems": 0,
+        "max_pearson": 0.8758607506752014,
+        "max_hflip_pearson": 0.814030647277832,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_98": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "pearson_ge_95_clusters": 0,
+        "pearson_ge_95_cluster_images": 0,
+        "pearson_ge_95_excess_images": 0,
+        "pearson_ge_95_earlier_matches_sorted": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 2,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "train": {
+        "images": 141,
+        "exact_file_duplicates": 0,
+        "exact_rgb_duplicates": 0,
+        "exact_grayscale_duplicates": 0,
+        "duplicate_source_stems": 0,
+        "max_pearson": 0.8340245485305786,
+        "max_hflip_pearson": 0.814030647277832,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_98": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "pearson_ge_95_clusters": 0,
+        "pearson_ge_95_cluster_images": 0,
+        "pearson_ge_95_excess_images": 0,
+        "pearson_ge_95_earlier_matches_sorted": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "valid": {
+        "images": 52,
+        "exact_file_duplicates": 0,
+        "exact_rgb_duplicates": 0,
+        "exact_grayscale_duplicates": 0,
+        "duplicate_source_stems": 0,
+        "max_pearson": 0.8758607506752014,
+        "max_hflip_pearson": 0.7826130390167236,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_98": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "pearson_ge_95_clusters": 0,
+        "pearson_ge_95_cluster_images": 0,
+        "pearson_ge_95_excess_images": 0,
+        "pearson_ge_95_earlier_matches_sorted": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "test": {
+        "images": 7,
+        "exact_file_duplicates": 0,
+        "exact_rgb_duplicates": 0,
+        "exact_grayscale_duplicates": 0,
+        "duplicate_source_stems": 0,
+        "max_pearson": 0.48044729232788086,
+        "max_hflip_pearson": 0.5644116997718811,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_98": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "pearson_ge_95_clusters": 0,
+        "pearson_ge_95_cluster_images": 0,
+        "pearson_ge_95_excess_images": 0,
+        "pearson_ge_95_earlier_matches_sorted": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      }
+    },
+    "cmu_inter_split": {
+      "train_vs_valid": {
+        "images_a": 141,
+        "images_b": 52,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 9,
+        "images_a_with_shared_ts14": 11,
+        "images_b_with_shared_ts14": 10,
+        "max_pearson": 0.8531238436698914,
+        "max_hflip_pearson": 0.7753651738166809,
+        "max_edge_corr": 0.5894860625267029,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 1,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "train_vs_test": {
+        "images_a": 141,
+        "images_b": 7,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 2,
+        "images_a_with_shared_ts14": 3,
+        "images_b_with_shared_ts14": 2,
+        "max_pearson": 0.8222700953483582,
+        "max_hflip_pearson": 0.8066220879554749,
+        "max_edge_corr": 0.619049072265625,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 1,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "valid_vs_test": {
+        "images_a": 52,
+        "images_b": 7,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 2,
+        "images_a_with_shared_ts14": 2,
+        "images_b_with_shared_ts14": 2,
+        "max_pearson": 0.7138409614562988,
+        "max_hflip_pearson": 0.6975287199020386,
+        "max_edge_corr": 0.4884103536605835,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      }
+    },
+    "cmu_filename_timestamp_groups": {
+      "images_with_ts14_prefix": 200,
+      "total_images": 200,
+      "multi_image_groups": 36,
+      "cross_split_groups": 11,
+      "groups_by_split_combination": {
+        "test+train": 1,
+        "test+train+valid": 1,
+        "test+valid": 1,
+        "train": 20,
+        "train+valid": 8,
+        "valid": 5
+      },
+      "valid_images_sharing_ts14_with_train": 10,
+      "test_images_sharing_ts14_with_train": 2,
+      "test_images_sharing_ts14_with_valid": 2,
+      "same_ts14_pair_pearson_quantiles": {
+        "min": -0.1401781439781189,
+        "p10": 0.005807655490934853,
+        "p50": 0.2229270040988922,
+        "p90": 0.5162084579467774,
+        "max": 0.6877305507659912
+      },
+      "same_ts14_pair_phash_quantiles": {
+        "min": 20.0,
+        "p10": 22.0,
+        "p50": 28.0,
+        "p90": 34.0,
+        "max": 40.0
+      },
+      "note": "Shared 14-digit YYYYMMDDHHMMSS source filename prefixes across splits have low direct pixel similarity and may represent either multiple camera viewpoints from the same listing/vehicle or batch-timestamped uploads. Visual duplicate screening alone cannot rule out group-level split overlap."
+    },
+    "external_intra_split": {
+      "au": {
+        "images": 816,
+        "exact_file_duplicates": 0,
+        "exact_rgb_duplicates": 0,
+        "exact_grayscale_duplicates": 0,
+        "duplicate_source_stems": 0,
+        "max_pearson": 0.9578754901885986,
+        "max_hflip_pearson": 0.9094313979148865,
+        "pearson_pairs_ge_95": 4,
+        "pearson_pairs_ge_98": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "pearson_ge_95_clusters": 4,
+        "pearson_ge_95_cluster_images": 8,
+        "pearson_ge_95_excess_images": 4,
+        "pearson_ge_95_earlier_matches_sorted": 4,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 8,
+        "phash_pairs_le_6": 41,
+        "phash_hflip_pairs_le_4": 1,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 342
+      },
+      "vrp": {
+        "images": 882,
+        "exact_file_duplicates": 0,
+        "exact_rgb_duplicates": 0,
+        "exact_grayscale_duplicates": 0,
+        "duplicate_source_stems": 0,
+        "max_pearson": 0.9995846748352051,
+        "max_hflip_pearson": 0.7561042308807373,
+        "pearson_pairs_ge_95": 16,
+        "pearson_pairs_ge_98": 9,
+        "pearson_hflip_pairs_ge_95": 0,
+        "pearson_ge_95_clusters": 13,
+        "pearson_ge_95_cluster_images": 28,
+        "pearson_ge_95_excess_images": 15,
+        "pearson_ge_95_earlier_matches_sorted": 14,
+        "phash_pairs_le_0": 5,
+        "phash_pairs_le_4": 15,
+        "phash_pairs_le_6": 31,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 3,
+        "dhash_pairs_le_4": 53
+      }
+    },
+    "cmu_vs_external": {
+      "cmu_all_vs_au": {
+        "images_a": 200,
+        "images_b": 816,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 7,
+        "shared_stem_exact_box_matches": 7,
+        "shared_ts14_timestamps": 9,
+        "images_a_with_shared_ts14": 14,
+        "images_b_with_shared_ts14": 9,
+        "max_pearson": 0.9112838506698608,
+        "max_hflip_pearson": 0.868733823299408,
+        "max_edge_corr": 0.8972417116165161,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 1,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 6,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 1,
+        "phash_pairs_le_6": 4,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_train_vs_au": {
+        "images_a": 141,
+        "images_b": 816,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 3,
+        "images_a_with_shared_ts14": 4,
+        "images_b_with_shared_ts14": 3,
+        "max_pearson": 0.7210047841072083,
+        "max_hflip_pearson": 0.6967719793319702,
+        "max_edge_corr": 0.5120704770088196,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_valid_vs_au": {
+        "images_a": 52,
+        "images_b": 816,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 3,
+        "images_a_with_shared_ts14": 3,
+        "images_b_with_shared_ts14": 3,
+        "max_pearson": 0.5772234797477722,
+        "max_hflip_pearson": 0.5834535956382751,
+        "max_edge_corr": 0.3631540536880493,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_test_vs_au": {
+        "images_a": 7,
+        "images_b": 816,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 7,
+        "shared_stem_exact_box_matches": 7,
+        "shared_ts14_timestamps": 7,
+        "images_a_with_shared_ts14": 7,
+        "images_b_with_shared_ts14": 7,
+        "max_pearson": 0.9112838506698608,
+        "max_hflip_pearson": 0.868733823299408,
+        "max_edge_corr": 0.8972417116165161,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 1,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 6,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 1,
+        "phash_pairs_le_6": 4,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_all_vs_vrp": {
+        "images_a": 200,
+        "images_b": 882,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 0,
+        "images_a_with_shared_ts14": 0,
+        "images_b_with_shared_ts14": 0,
+        "max_pearson": 0.6484332084655762,
+        "max_hflip_pearson": 0.6399744153022766,
+        "max_edge_corr": 0.37514469027519226,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_train_vs_vrp": {
+        "images_a": 141,
+        "images_b": 882,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 0,
+        "images_a_with_shared_ts14": 0,
+        "images_b_with_shared_ts14": 0,
+        "max_pearson": 0.6484332084655762,
+        "max_hflip_pearson": 0.6297328472137451,
+        "max_edge_corr": 0.3620138466358185,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_valid_vs_vrp": {
+        "images_a": 52,
+        "images_b": 882,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 0,
+        "images_a_with_shared_ts14": 0,
+        "images_b_with_shared_ts14": 0,
+        "max_pearson": 0.6248061656951904,
+        "max_hflip_pearson": 0.6399744153022766,
+        "max_edge_corr": 0.37514469027519226,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      },
+      "cmu_test_vs_vrp": {
+        "images_a": 7,
+        "images_b": 882,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 0,
+        "images_a_with_shared_ts14": 0,
+        "images_b_with_shared_ts14": 0,
+        "max_pearson": 0.5249008536338806,
+        "max_hflip_pearson": 0.5485905408859253,
+        "max_edge_corr": 0.34158748388290405,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      }
+    },
+    "external_vs_external": {
+      "au_vs_vrp": {
+        "images_a": 816,
+        "images_b": 882,
+        "exact_file_matches": 0,
+        "exact_rgb_matches": 0,
+        "exact_grayscale_matches": 0,
+        "shared_source_stems": 0,
+        "shared_stem_exact_box_matches": 0,
+        "shared_ts14_timestamps": 0,
+        "images_a_with_shared_ts14": 0,
+        "images_b_with_shared_ts14": 0,
+        "max_pearson": 0.6105056405067444,
+        "max_hflip_pearson": 0.5075895190238953,
+        "max_edge_corr": 0.485872358083725,
+        "pearson_pairs_ge_95": 0,
+        "pearson_pairs_ge_90": 0,
+        "pearson_hflip_pairs_ge_95": 0,
+        "edge_pairs_ge_75": 0,
+        "phash_pairs_le_0": 0,
+        "phash_pairs_le_4": 0,
+        "phash_pairs_le_6": 0,
+        "phash_hflip_pairs_le_4": 0,
+        "dhash_pairs_le_0": 0,
+        "dhash_pairs_le_4": 0
+      }
+    }
+  },
+  "limitations": [
+    "Pixel-similarity and perceptual-hash screens detect exact copies and closely framed near-duplicates, not different camera angles of the same vehicle, dealer lot, or shared upstream source.",
+    "Contrast and color preprocessing (such as grayscale adaptive histogram equalization in AU Parking v4) reduces 32x32 grayscale Pearson correlation below 0.95 even on identical source scenes; cross-dataset audits therefore combine pixel Pearson, gradient-edge correlation, DCT pHash, Roboflow source stems, and box IoU.",
+    "On heavily cropped, grayscale, histogram-equalized plate frames (such as AU Parking v4 full-frame crops), 64-bit dHash produces unrelated horizontal-gradient collisions; 32x32 Pearson correlation and 63-bit DCT pHash are the more reliable visual screens.",
+    "Empty-scene false-positive behavior is not tested when empty_images is zero.",
+    "CMU v1 contains zero COCO-small plates (< 32^2 px^2) across all splits, so small-plate recall cannot be assessed from CMU alone."
+  ]
+}

@@ -1,0 +1,1341 @@
+{
+  "detector": "https://github.com/imsobluu/thai-plate-detector/tree/a6c28f0",
+  "source_mode": "live_evaluation",
+  "protocol": "CPU-only ONNX Runtime accuracy evaluation, no retraining or threshold retuning. COCO single-class bbox AP and AR with score > 0 and maxDets 100 (overall and by COCO area bucket: small < 32^2 px^2, medium [32^2, 96^2) px^2, large >= 96^2 px^2). Precision, recall, and F1 at CLI defaults: score > 0.05, top 3 detections, greedy one-to-one IoU >= 0.50. Both use NMS IoU <= 0.45. Uncertainty intervals are exact two-sided 95% Clopper-Pearson binomial CIs (precision_ci95 is null when tp + fp == 0). Values are fractions.",
+  "reproduce": {
+    "full_live_evaluation": "python external.py --au /path/to/au-test.zip --vrp /path/to/vrp-test.zip --cmu /path/to/cmu-v1.zip --output benchmarks/external.json",
+    "leakage_audit": "python audit.py --cmu /path/to/cmu-v1.zip --au /path/to/au-test.zip --vrp /path/to/vrp-test.zip --output benchmarks/audit.json"
+  },
+  "overlap_screen": {
+    "audit_report": "benchmarks/audit.json",
+    "method": "Exact file/RGB/grayscale SHA-256, Roboflow source stems and box IoU (>= 0.999), 32x32 grayscale Pearson correlation (>= 0.95, normal and horizontally flipped), contrast-resilient 32x32 gradient-edge correlation (>= 0.75), and 63-bit DCT pHash (Hamming <= 4).",
+    "cmu_all_vs_au": {
+      "exact_grayscale_matches": 0,
+      "shared_source_stems": 7,
+      "shared_stem_exact_box_matches": 7,
+      "shared_ts14_timestamps": 9,
+      "pearson_pairs_ge_95": 0,
+      "pearson_hflip_pairs_ge_95": 0,
+      "edge_pairs_ge_75": 6,
+      "phash_pairs_le_4": 1,
+      "max_pearson": 0.9112838506698608,
+      "max_edge_corr": 0.8972417116165161
+    },
+    "cmu_train_vs_au": {
+      "exact_grayscale_matches": 0,
+      "shared_source_stems": 0,
+      "shared_stem_exact_box_matches": 0,
+      "shared_ts14_timestamps": 3,
+      "pearson_pairs_ge_95": 0,
+      "pearson_hflip_pairs_ge_95": 0,
+      "edge_pairs_ge_75": 0,
+      "phash_pairs_le_4": 0,
+      "max_pearson": 0.7210047841072083,
+      "max_edge_corr": 0.5120704770088196
+    },
+    "cmu_valid_vs_au": {
+      "exact_grayscale_matches": 0,
+      "shared_source_stems": 0,
+      "shared_stem_exact_box_matches": 0,
+      "shared_ts14_timestamps": 3,
+      "pearson_pairs_ge_95": 0,
+      "pearson_hflip_pairs_ge_95": 0,
+      "edge_pairs_ge_75": 0,
+      "phash_pairs_le_4": 0,
+      "max_pearson": 0.5772234797477722,
+      "max_edge_corr": 0.3631540536880493
+    },
+    "cmu_test_vs_au": {
+      "exact_grayscale_matches": 0,
+      "shared_source_stems": 7,
+      "shared_stem_exact_box_matches": 7,
+      "shared_ts14_timestamps": 7,
+      "pearson_pairs_ge_95": 0,
+      "pearson_hflip_pairs_ge_95": 0,
+      "edge_pairs_ge_75": 6,
+      "phash_pairs_le_4": 1,
+      "max_pearson": 0.9112838506698608,
+      "max_edge_corr": 0.8972417116165161
+    },
+    "cmu_all_vs_vrp": {
+      "exact_grayscale_matches": 0,
+      "shared_source_stems": 0,
+      "shared_stem_exact_box_matches": 0,
+      "shared_ts14_timestamps": 0,
+      "pearson_pairs_ge_95": 0,
+      "pearson_hflip_pairs_ge_95": 0,
+      "edge_pairs_ge_75": 0,
+      "phash_pairs_le_4": 0,
+      "max_pearson": 0.6484332084655762,
+      "max_edge_corr": 0.37514469027519226
+    },
+    "au_intra_split": {
+      "exact_grayscale_duplicates": 0,
+      "pearson_pairs_ge_95": 4,
+      "pearson_ge_95_clusters": 4,
+      "pearson_ge_95_excess_images": 4,
+      "pearson_ge_95_earlier_matches_sorted": 4,
+      "phash_pairs_le_4": 8
+    },
+    "vrp_intra_split": {
+      "exact_grayscale_duplicates": 0,
+      "pearson_pairs_ge_95": 16,
+      "pearson_ge_95_clusters": 13,
+      "pearson_ge_95_excess_images": 15,
+      "pearson_ge_95_earlier_matches_sorted": 14,
+      "phash_pairs_le_4": 15
+    },
+    "note": "Compare source stems and box geometry as well as pixel statistics. Image processing can hide duplicates. A negative screen cannot prove independence."
+  },
+  "datasets": {
+    "vrp": {
+      "name": "Vehicle Registration Plates (test)",
+      "source": "https://huggingface.co/datasets/keremberke/license-plate-object-detection/tree/a51194c739991abb50ac8afe14704aa99a66cf51/data",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "archive_format": "COCO detection ZIP (data/test.zip from Hugging Face) containing _annotations.coco.json with one license-plate category, iscrowd == 0, positive [x, y, w, h] boxes, and the referenced .jpg files in the same archive directory.",
+      "archive_sha256": "8fbc65b333765e9883ba0a86a767c87875c6e1a420ff9eb6c411ed9e58155026",
+      "content_sha256": "79c1cb6b96dcdeacd952683c06fe0a974c253bacb30d526a8734edb1e7ac7527",
+      "images": 882,
+      "plates": 902,
+      "empty_images": 0,
+      "coco_size_counts": {
+        "small": 151,
+        "medium": 707,
+        "large": 44
+      },
+      "caveats": [
+        "The country mix is unverified. The evaluator removes exact grayscale repeats and screens against CMU when supplied.",
+        "Use the separate negative controls in benchmarks/comparison.json to assess background errors."
+      ]
+    },
+    "au": {
+      "name": "AU Parking v4 (test)",
+      "source": "https://universe.roboflow.com/au-parking-ffplf/license-plate-eql7j",
+      "mirror": "https://github.com/llsrwsaint225/Thai-License-Plate-Dataset/tree/537587b2dbb1b622c5b0da373d4651d64e6b5f4c/test",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "archive_format": "YOLOv8 ZIP with test/images/*.jpg and test/labels/*.txt at archive root (repack the test/ directory from the GitHub mirror at the pinned revision or export the v4 test split in YOLOv8 format).",
+      "archive_sha256": "7dab84bbe7e7334d3600eead26a3656aac58e981a467de74361bfe13bfc2aa49",
+      "content_sha256": "c62c83ef7ca9a1e5434fd205bf25de6c1a31e4f972df4e3eaee6e40b1d649f54",
+      "images": 816,
+      "plates": 840,
+      "empty_images": 0,
+      "full_frame_boxes": 657,
+      "polygon_boxes": 8,
+      "coco_size_counts": {
+        "small": 19,
+        "medium": 76,
+        "large": 745
+      },
+      "groups": {
+        "under_half": {
+          "images": 108,
+          "plates": 131,
+          "coco_size_counts": {
+            "small": 19,
+            "medium": 76,
+            "large": 36
+          }
+        },
+        "half_or_more": {
+          "images": 708,
+          "plates": 709,
+          "coco_size_counts": {
+            "small": 0,
+            "medium": 0,
+            "large": 709
+          }
+        }
+      },
+      "caveats": [
+        "Use the full test score for AU. The two width groups are exploratory. Grayscale preprocessing can conceal source overlap.",
+        "Use the separate negative controls in benchmarks/comparison.json to assess background errors."
+      ]
+    },
+    "cmu": {
+      "name": "CMU Thailand License Plates v1",
+      "source": "https://universe.roboflow.com/cmu-tbqef/thailand-license-plates-uzyyl",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "archive_format": "YOLOv8 ZIP with train/, valid/, and test/ at archive root; each split contains images/*.jpg and matching labels/*.txt with single-class (0) YOLO boxes or polygons.",
+      "archive_sha256": "5fcf850dfdad6b5a8b4564e21aefd9e6a37090f191e13276a9fdedc045baa229",
+      "content_sha256": "9ffb38c29cb5ed09ede912957ccccbed2cf14353aed4f72f4a6848a0332efec7",
+      "splits": {
+        "train": {
+          "images": 141,
+          "plates": 142,
+          "empty_images": 0,
+          "coco_size_counts": {
+            "small": 0,
+            "medium": 100,
+            "large": 42
+          }
+        },
+        "valid": {
+          "images": 52,
+          "plates": 52,
+          "empty_images": 0,
+          "coco_size_counts": {
+            "small": 0,
+            "medium": 37,
+            "large": 15
+          }
+        },
+        "test": {
+          "images": 7,
+          "plates": 7,
+          "empty_images": 0,
+          "coco_size_counts": {
+            "small": 0,
+            "medium": 5,
+            "large": 2
+          }
+        }
+      },
+      "caveats": [
+        "Validation informed threshold selection. Short test splits yield wide confidence intervals.",
+        "Use the separate negative controls in benchmarks/comparison.json to assess background errors."
+      ]
+    }
+  },
+  "limitations": [
+    "These plate datasets are unsuitable for estimating deployment false alarms. See the separate negative controls in benchmarks/comparison.json.",
+    "Exact two-sided 95% Clopper-Pearson confidence intervals assume independent plate trials; multi-plate images and retained near-duplicate clusters can introduce within-group correlation.",
+    "The default CLI top-3 detection limit caps fixed-cutoff recall on images with more than 3 plates."
+  ],
+  "models": {
+    "320-int8": {
+      "sha256": "fe83eeba22b8339193755f72d8f9cc9465b2c737e66fc4a78945f6fe0761060d",
+      "vrp": {
+        "images": 882,
+        "plates": 902,
+        "tp": 511,
+        "fp": 84,
+        "fn": 391,
+        "precision": 0.8588235294117647,
+        "recall": 0.5665188470066519,
+        "f1": 0.6826987307949232,
+        "map50": 0.6896386328046334,
+        "map75": 0.30202429834967215,
+        "map50_95": 0.3340323326664298,
+        "ar100": 0.47339246119733913,
+        "recall_ci95": {
+          "low": 0.533451552303696,
+          "high": 0.5991503361033463
+        },
+        "precision_ci95": {
+          "low": 0.8282241258743572,
+          "high": 0.8858042433959215
+        },
+        "coco_by_size": {
+          "small": {
+            "plates": 151,
+            "map50": 0.07872422544141983,
+            "map75": 0.0024202420242024204,
+            "map50_95": 0.023497455232859586,
+            "ar100": 0.1304635761589404
+          },
+          "medium": {
+            "plates": 707,
+            "map50": 0.8211414487956981,
+            "map75": 0.37296298415004137,
+            "map50_95": 0.40385258559056886,
+            "ar100": 0.5487977369165489
+          },
+          "large": {
+            "plates": 44,
+            "map50": 0.5091015499156322,
+            "map75": 0.2056718542015647,
+            "map50_95": 0.24581528274963738,
+            "ar100": 0.4386363636363636
+          }
+        },
+        "coco_by_size_available": true
+      },
+      "au": {
+        "all": {
+          "images": 816,
+          "plates": 840,
+          "tp": 89,
+          "fp": 44,
+          "fn": 751,
+          "precision": 0.6691729323308271,
+          "recall": 0.10595238095238095,
+          "f1": 0.1829393627954779,
+          "map50": 0.11553237193857158,
+          "map75": 0.09052293610696431,
+          "map50_95": 0.07685874087685435,
+          "ar100": 0.08797619047619047,
+          "recall_ci95": {
+            "low": 0.08595538346173726,
+            "high": 0.12876126348870026
+          },
+          "precision_ci95": {
+            "low": 0.5823430361839177,
+            "high": 0.7482793934180789
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 6.5138092756644085e-06,
+              "map75": 0.0,
+              "map50_95": 1.9541427826993227e-06,
+              "ar100": 0.015789473684210527
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8246691297409283,
+              "map75": 0.5976590395818386,
+              "map50_95": 0.5275675764340456,
+              "ar100": 0.6355263157894738
+            },
+            "large": {
+              "plates": 745,
+              "map50": 0.048604860486048604,
+              "map75": 0.03881188118811881,
+              "map50_95": 0.03525695840251612,
+              "ar100": 0.03395973154362416
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "under_half": {
+          "images": 108,
+          "plates": 131,
+          "tp": 89,
+          "fp": 3,
+          "fn": 42,
+          "precision": 0.967391304347826,
+          "recall": 0.6793893129770993,
+          "f1": 0.7982062780269058,
+          "map50": 0.75989027078621,
+          "map75": 0.5591700884062011,
+          "map50_95": 0.4918090419459339,
+          "ar100": 0.5641221374045802,
+          "recall_ci95": {
+            "low": 0.5922511192494329,
+            "high": 0.7582068176018908
+          },
+          "precision_ci95": {
+            "low": 0.9076501184474957,
+            "high": 0.9932241495288061
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 0.0003337412392924686,
+              "map75": 0.0,
+              "map50_95": 0.00010012237178774057,
+              "ar100": 0.015789473684210527
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8911117607548149,
+              "map75": 0.6226007494310261,
+              "map50_95": 0.5605165529913527,
+              "ar100": 0.6355263157894738
+            },
+            "large": {
+              "plates": 36,
+              "map50": 0.8820642715493929,
+              "map75": 0.7317678471449501,
+              "map50_95": 0.6165310277409662,
+              "ar100": 0.7027777777777777
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "half_or_more": {
+          "images": 708,
+          "plates": 709,
+          "tp": 0,
+          "fp": 41,
+          "fn": 709,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "map50": 0.0,
+          "map75": 0.0,
+          "map50_95": 0.0,
+          "ar100": 0.0,
+          "recall_ci95": {
+            "low": 0.0,
+            "high": 0.005189421127764604
+          },
+          "precision_ci95": {
+            "low": 0.0,
+            "high": 0.08604383629402829
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "large": {
+              "plates": 709,
+              "map50": 0.0,
+              "map75": 0.0,
+              "map50_95": 0.0,
+              "ar100": 0.0
+            }
+          },
+          "coco_by_size_available": true
+        }
+      },
+      "cmu": {
+        "valid": {
+          "images": 52,
+          "plates": 52,
+          "tp": 51,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9807692307692307,
+          "f1": 0.9902912621359223,
+          "map50": 0.9992665933259992,
+          "map75": 0.9288795002804818,
+          "map50_95": 0.7945776039207156,
+          "ar100": 0.823076923076923,
+          "recall_ci95": {
+            "low": 0.8974464553478823,
+            "high": 0.9995132375845079
+          },
+          "precision_ci95": {
+            "low": 0.9302229692504618,
+            "high": 1.0
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 37,
+              "map50": 1.0,
+              "map75": 0.8941265293915265,
+              "map50_95": 0.7636004954439872,
+              "ar100": 0.8
+            },
+            "large": {
+              "plates": 15,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.8671892189218922,
+              "ar100": 0.8799999999999999
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "test": {
+          "images": 7,
+          "plates": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "map50": 1.0,
+          "map75": 1.0,
+          "map50_95": 0.7594766619519094,
+          "ar100": 0.8,
+          "recall_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "precision_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 5,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.7475247524752475,
+              "ar100": 0.78
+            },
+            "large": {
+              "plates": 2,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.8252475247524752,
+              "ar100": 0.85
+            }
+          },
+          "coco_by_size_available": true
+        }
+      }
+    },
+    "320-fp32": {
+      "sha256": "026071c7d3d8bfcf58bf7053196b4abd74612cc32351e15a7927d83df6e00340",
+      "vrp": {
+        "images": 882,
+        "plates": 902,
+        "tp": 495,
+        "fp": 101,
+        "fn": 407,
+        "precision": 0.8305369127516778,
+        "recall": 0.5487804878048781,
+        "f1": 0.6608811748998665,
+        "map50": 0.6718639876823044,
+        "map75": 0.287745429663538,
+        "map50_95": 0.3278301530615134,
+        "ar100": 0.4725055432372505,
+        "recall_ci95": {
+          "low": 0.5156373010253599,
+          "high": 0.5816041126054643
+        },
+        "precision_ci95": {
+          "low": 0.7979592326482217,
+          "high": 0.859795666099225
+        },
+        "coco_by_size": {
+          "small": {
+            "plates": 151,
+            "map50": 0.06754547821427057,
+            "map75": 0.00031920792827794844,
+            "map50_95": 0.0182107250908481,
+            "ar100": 0.13245033112582782
+          },
+          "medium": {
+            "plates": 707,
+            "map50": 0.8035992858306078,
+            "map75": 0.3554360781382589,
+            "map50_95": 0.3961327837676257,
+            "ar100": 0.5472418670438473
+          },
+          "large": {
+            "plates": 44,
+            "map50": 0.48719054399261447,
+            "map75": 0.20579814546254996,
+            "map50_95": 0.25192883470030775,
+            "ar100": 0.43863636363636366
+          }
+        },
+        "coco_by_size_available": true
+      },
+      "au": {
+        "all": {
+          "images": 816,
+          "plates": 840,
+          "tp": 91,
+          "fp": 44,
+          "fn": 749,
+          "precision": 0.674074074074074,
+          "recall": 0.10833333333333334,
+          "f1": 0.18666666666666668,
+          "map50": 0.1159425115524097,
+          "map75": 0.09319871646300823,
+          "map50_95": 0.07787937892206312,
+          "ar100": 0.08833333333333333,
+          "recall_ci95": {
+            "low": 0.08812370714751869,
+            "high": 0.13133689644832142
+          },
+          "precision_ci95": {
+            "low": 0.5881207160412347,
+            "high": 0.7521982729100245
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 7.253472600007254e-06,
+              "map75": 0.0,
+              "map50_95": 2.176041780002176e-06,
+              "ar100": 0.015789473684210527
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8284936054264691,
+              "map75": 0.6225476606897766,
+              "map50_95": 0.5355241864669683,
+              "ar100": 0.6421052631578947
+            },
+            "large": {
+              "plates": 745,
+              "map50": 0.04785478547854785,
+              "map75": 0.0388967468175389,
+              "map50_95": 0.035104986062516025,
+              "ar100": 0.03369127516778524
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "under_half": {
+          "images": 108,
+          "plates": 131,
+          "tp": 91,
+          "fp": 2,
+          "fn": 40,
+          "precision": 0.978494623655914,
+          "recall": 0.6946564885496184,
+          "f1": 0.8125,
+          "map50": 0.7653750272416454,
+          "map75": 0.576837365500766,
+          "map50_95": 0.4965539866011561,
+          "ar100": 0.566412213740458,
+          "recall_ci95": {
+            "low": 0.6081947179887739,
+            "high": 0.7720827397354975
+          },
+          "precision_ci95": {
+            "low": 0.924467027947492,
+            "high": 0.9973849053028669
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 0.0004125412541254125,
+              "map75": 0.0,
+              "map50_95": 0.00012376237623762376,
+              "ar100": 0.015789473684210527
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8949564478094146,
+              "map75": 0.6417758677780948,
+              "map50_95": 0.5676771366916349,
+              "ar100": 0.6421052631578947
+            },
+            "large": {
+              "plates": 36,
+              "map50": 0.8891890070977528,
+              "map75": 0.7469863796535791,
+              "map50_95": 0.6180921918396394,
+              "ar100": 0.6972222222222222
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "half_or_more": {
+          "images": 708,
+          "plates": 709,
+          "tp": 0,
+          "fp": 42,
+          "fn": 709,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "map50": 0.0,
+          "map75": 0.0,
+          "map50_95": 0.0,
+          "ar100": 0.0,
+          "recall_ci95": {
+            "low": 0.0,
+            "high": 0.005189421127764604
+          },
+          "precision_ci95": {
+            "low": 0.0,
+            "high": 0.08408385494035558
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "large": {
+              "plates": 709,
+              "map50": 0.0,
+              "map75": 0.0,
+              "map50_95": 0.0,
+              "ar100": 0.0
+            }
+          },
+          "coco_by_size_available": true
+        }
+      },
+      "cmu": {
+        "valid": {
+          "images": 52,
+          "plates": 52,
+          "tp": 50,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9615384615384616,
+          "f1": 0.9803921568627451,
+          "map50": 0.9992665933259992,
+          "map75": 0.9547176406316099,
+          "map50_95": 0.7960646476939701,
+          "ar100": 0.8288461538461538,
+          "recall_ci95": {
+            "low": 0.8678715927231968,
+            "high": 0.9953077109907291
+          },
+          "precision_ci95": {
+            "low": 0.9288782635358017,
+            "high": 1.0
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 37,
+              "map50": 1.0,
+              "map75": 0.9330478993845331,
+              "map50_95": 0.769457953156954,
+              "ar100": 0.8108108108108109
+            },
+            "large": {
+              "plates": 15,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.8554125412541255,
+              "ar100": 0.8733333333333333
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "test": {
+          "images": 7,
+          "plates": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "map50": 1.0,
+          "map75": 1.0,
+          "map50_95": 0.7809900990099009,
+          "ar100": 0.8,
+          "recall_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "precision_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 5,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.7303630363036303,
+              "ar100": 0.76
+            },
+            "large": {
+              "plates": 2,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.9,
+              "ar100": 0.9
+            }
+          },
+          "coco_by_size_available": true
+        }
+      }
+    },
+    "256-int8": {
+      "sha256": "703dcf7ff97ee045860e3b00bf54c7b47b2d1628c40772ede1b3e35c3b997575",
+      "vrp": {
+        "images": 882,
+        "plates": 902,
+        "tp": 519,
+        "fp": 126,
+        "fn": 383,
+        "precision": 0.8046511627906977,
+        "recall": 0.5753880266075388,
+        "f1": 0.6709760827407886,
+        "map50": 0.6661655044477646,
+        "map75": 0.30965948040364555,
+        "map50_95": 0.3484051073297696,
+        "ar100": 0.4827050997782704,
+        "recall_ci95": {
+          "low": 0.5423744115569544,
+          "high": 0.6079077009732841
+        },
+        "precision_ci95": {
+          "low": 0.7719126113007566,
+          "high": 0.8345713756539808
+        },
+        "coco_by_size": {
+          "small": {
+            "plates": 151,
+            "map50": 0.11064467934033123,
+            "map75": 8.250825082508251e-05,
+            "map50_95": 0.026835372393362367,
+            "ar100": 0.09536423841059602
+          },
+          "medium": {
+            "plates": 707,
+            "map50": 0.7925049961779593,
+            "map75": 0.3884905261070204,
+            "map50_95": 0.4250916670277087,
+            "ar100": 0.5702970297029702
+          },
+          "large": {
+            "plates": 44,
+            "map50": 0.48825172199120925,
+            "map75": 0.1572849440814527,
+            "map50_95": 0.22176040669641836,
+            "ar100": 0.4045454545454545
+          }
+        },
+        "coco_by_size_available": true
+      },
+      "au": {
+        "all": {
+          "images": 816,
+          "plates": 840,
+          "tp": 89,
+          "fp": 44,
+          "fn": 751,
+          "precision": 0.6691729323308271,
+          "recall": 0.10595238095238095,
+          "f1": 0.1829393627954779,
+          "map50": 0.11563024208850378,
+          "map75": 0.09512250315929693,
+          "map50_95": 0.07547390375815342,
+          "ar100": 0.08809523809523809,
+          "recall_ci95": {
+            "low": 0.08595538346173726,
+            "high": 0.12876126348870026
+          },
+          "precision_ci95": {
+            "low": 0.5823430361839177,
+            "high": 0.7482793934180789
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 0.0004400440044004401,
+              "map75": 0.0,
+              "map50_95": 4.4004400440044006e-05,
+              "ar100": 0.005263157894736842
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8084635947208613,
+              "map75": 0.6571481464792714,
+              "map50_95": 0.5182986758793353,
+              "ar100": 0.6118421052631579
+            },
+            "large": {
+              "plates": 745,
+              "map50": 0.04790789342830636,
+              "map75": 0.04135059659812135,
+              "map50_95": 0.03334698895030616,
+              "ar100": 0.036778523489932886
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "under_half": {
+          "images": 108,
+          "plates": 131,
+          "tp": 89,
+          "fp": 6,
+          "fn": 42,
+          "precision": 0.9368421052631579,
+          "recall": 0.6793893129770993,
+          "f1": 0.7876106194690266,
+          "map50": 0.7496589468251993,
+          "map75": 0.6081394132912492,
+          "map50_95": 0.4807646006878985,
+          "ar100": 0.5404580152671755,
+          "recall_ci95": {
+            "low": 0.5922511192494329,
+            "high": 0.7582068176018908
+          },
+          "precision_ci95": {
+            "low": 0.8675872565115881,
+            "high": 0.976471614215694
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 0.0019801980198019802,
+              "map75": 0.0,
+              "map50_95": 0.00019801980198019803,
+              "ar100": 0.005263157894736842
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8514099829106985,
+              "map75": 0.6780525856330768,
+              "map50_95": 0.5375252921618751,
+              "ar100": 0.6118421052631579
+            },
+            "large": {
+              "plates": 36,
+              "map50": 0.9260266592081254,
+              "map75": 0.7737294769757396,
+              "map50_95": 0.611179710177929,
+              "ar100": 0.6722222222222223
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "half_or_more": {
+          "images": 708,
+          "plates": 709,
+          "tp": 0,
+          "fp": 38,
+          "fn": 709,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "map50": 2.2379860363658744e-06,
+          "map75": 2.797482545457343e-07,
+          "map50_95": 5.594965090914686e-07,
+          "ar100": 0.004513399153737658,
+          "recall_ci95": {
+            "low": 0.0,
+            "high": 0.005189421127764604
+          },
+          "precision_ci95": {
+            "low": 0.0,
+            "high": 0.09251276141587811
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "large": {
+              "plates": 709,
+              "map50": 3.615561830061815e-06,
+              "map75": 4.519452287577269e-07,
+              "map50_95": 9.038904575154538e-07,
+              "ar100": 0.004513399153737658
+            }
+          },
+          "coco_by_size_available": true
+        }
+      },
+      "cmu": {
+        "valid": {
+          "images": 52,
+          "plates": 52,
+          "tp": 51,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.9622641509433962,
+          "recall": 0.9807692307692307,
+          "f1": 0.9714285714285714,
+          "map50": 0.9959063214013708,
+          "map75": 0.9738299695354151,
+          "map50_95": 0.7742682086806535,
+          "ar100": 0.8211538461538461,
+          "recall_ci95": {
+            "low": 0.8974464553478823,
+            "high": 0.9995132375845079
+          },
+          "precision_ci95": {
+            "low": 0.8702416183369375,
+            "high": 0.9953968907256852
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 37,
+              "map50": 0.9923902863259296,
+              "map75": 0.9598512940097099,
+              "map50_95": 0.7509304855565634,
+              "ar100": 0.8108108108108109
+            },
+            "large": {
+              "plates": 15,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.8408388641061909,
+              "ar100": 0.8466666666666667
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "test": {
+          "images": 7,
+          "plates": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "map50": 1.0,
+          "map75": 1.0,
+          "map50_95": 0.8,
+          "ar100": 0.8,
+          "recall_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "precision_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 5,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.7603960396039604,
+              "ar100": 0.76
+            },
+            "large": {
+              "plates": 2,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.9,
+              "ar100": 0.9
+            }
+          },
+          "coco_by_size_available": true
+        }
+      }
+    },
+    "256-fp32": {
+      "sha256": "59b54b7eb2f9c5625571098dc431046b272919685cac4f3cd8c645a6ca2c9715",
+      "vrp": {
+        "images": 882,
+        "plates": 902,
+        "tp": 523,
+        "fp": 132,
+        "fn": 379,
+        "precision": 0.7984732824427481,
+        "recall": 0.5798226164079823,
+        "f1": 0.6718047527296083,
+        "map50": 0.6714634958110122,
+        "map75": 0.32685060789277726,
+        "map50_95": 0.35288736566859047,
+        "ar100": 0.4840354767184036,
+        "recall_ci95": {
+          "low": 0.5468398080332357,
+          "high": 0.6122824126494051
+        },
+        "precision_ci95": {
+          "low": 0.7656742726144743,
+          "high": 0.8285548136698564
+        },
+        "coco_by_size": {
+          "small": {
+            "plates": 151,
+            "map50": 0.09950893107962902,
+            "map75": 0.0004714757190004715,
+            "map50_95": 0.023294422483072903,
+            "ar100": 0.08741721854304636
+          },
+          "medium": {
+            "plates": 707,
+            "map50": 0.8017303336478776,
+            "map75": 0.40963984966035266,
+            "map50_95": 0.4326381336197623,
+            "ar100": 0.574964639321075
+          },
+          "large": {
+            "plates": 44,
+            "map50": 0.5159116147420146,
+            "map75": 0.15708907538068756,
+            "map50_95": 0.213538592276548,
+            "ar100": 0.3840909090909091
+          }
+        },
+        "coco_by_size_available": true
+      },
+      "au": {
+        "all": {
+          "images": 816,
+          "plates": 840,
+          "tp": 91,
+          "fp": 62,
+          "fn": 749,
+          "precision": 0.5947712418300654,
+          "recall": 0.10833333333333334,
+          "f1": 0.18328298086606243,
+          "map50": 0.11423320154132546,
+          "map75": 0.09279883712446486,
+          "map50_95": 0.07380755512753741,
+          "ar100": 0.08511904761904762,
+          "recall_ci95": {
+            "low": 0.08812370714751869,
+            "high": 0.13133689644832142
+          },
+          "precision_ci95": {
+            "low": 0.5125017206684752,
+            "high": 0.6732963265221892
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 0.00040139149050040144,
+              "map75": 0.0,
+              "map50_95": 4.013914905004014e-05,
+              "ar100": 0.005263157894736842
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.7989368976289533,
+              "map75": 0.6366460301640702,
+              "map50_95": 0.5037610917951407,
+              "ar100": 0.6026315789473684
+            },
+            "large": {
+              "plates": 745,
+              "map50": 0.048347903620560205,
+              "map75": 0.04169566471210227,
+              "map50_95": 0.03386083506273947,
+              "ar100": 0.034362416107382554
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "under_half": {
+          "images": 108,
+          "plates": 131,
+          "tp": 91,
+          "fp": 7,
+          "fn": 40,
+          "precision": 0.9285714285714286,
+          "recall": 0.6946564885496184,
+          "f1": 0.7947598253275109,
+          "map50": 0.7510686463399832,
+          "map75": 0.5985200058723226,
+          "map50_95": 0.4753231873659166,
+          "ar100": 0.5351145038167939,
+          "recall_ci95": {
+            "low": 0.6081947179887739,
+            "high": 0.7720827397354975
+          },
+          "precision_ci95": {
+            "low": 0.8583547530103552,
+            "high": 0.9708010203591715
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 19,
+              "map50": 0.0017472335468841,
+              "map75": 0.0,
+              "map50_95": 0.00017472335468841,
+              "ar100": 0.005263157894736842
+            },
+            "medium": {
+              "plates": 76,
+              "map50": 0.8501567969572176,
+              "map75": 0.6616784560532364,
+              "map50_95": 0.5276960329077774,
+              "ar100": 0.6026315789473684
+            },
+            "large": {
+              "plates": 36,
+              "map50": 0.9332529014835389,
+              "map75": 0.7773781481970691,
+              "map50_95": 0.6166398944207806,
+              "ar100": 0.6722222222222222
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "half_or_more": {
+          "images": 708,
+          "plates": 709,
+          "tp": 0,
+          "fp": 55,
+          "fn": 709,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "map50": 5.594411853887389e-07,
+          "map75": 0.0,
+          "map50_95": 1.958044148860586e-07,
+          "ar100": 0.0019746121297602257,
+          "recall_ci95": {
+            "low": 0.0,
+            "high": 0.005189421127764604
+          },
+          "precision_ci95": {
+            "low": 0.0,
+            "high": 0.06487076082542481
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "large": {
+              "plates": 709,
+              "map50": 9.098502204567083e-07,
+              "map75": 0.0,
+              "map50_95": 3.184475771598479e-07,
+              "ar100": 0.0019746121297602257
+            }
+          },
+          "coco_by_size_available": true
+        }
+      },
+      "cmu": {
+        "valid": {
+          "images": 52,
+          "plates": 52,
+          "tp": 51,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.9622641509433962,
+          "recall": 0.9807692307692307,
+          "f1": 0.9714285714285714,
+          "map50": 0.994700878538558,
+          "map75": 0.9726786266033397,
+          "map50_95": 0.7828032291538819,
+          "ar100": 0.826923076923077,
+          "recall_ci95": {
+            "low": 0.8974464553478823,
+            "high": 0.9995132375845079
+          },
+          "precision_ci95": {
+            "low": 0.8702416183369375,
+            "high": 0.9953968907256852
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 37,
+              "map50": 0.9902790279027902,
+              "map75": 0.9578357835783579,
+              "map50_95": 0.7603085751804625,
+              "ar100": 0.8162162162162163
+            },
+            "large": {
+              "plates": 15,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.8443042106408444,
+              "ar100": 0.8533333333333333
+            }
+          },
+          "coco_by_size_available": true
+        },
+        "test": {
+          "images": 7,
+          "plates": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "map50": 1.0,
+          "map75": 1.0,
+          "map50_95": 0.7902970297029703,
+          "ar100": 0.8,
+          "recall_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "precision_ci95": {
+            "low": 0.5903836027749965,
+            "high": 1.0
+          },
+          "coco_by_size": {
+            "small": {
+              "plates": 0,
+              "map50": null,
+              "map75": null,
+              "map50_95": null,
+              "ar100": null
+            },
+            "medium": {
+              "plates": 5,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.7389438943894389,
+              "ar100": 0.76
+            },
+            "large": {
+              "plates": 2,
+              "map50": 1.0,
+              "map75": 1.0,
+              "map50_95": 0.9,
+              "ar100": 0.9
+            }
+          },
+          "coco_by_size_available": true
+        }
+      }
+    }
+  }
+}
